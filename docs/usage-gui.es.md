@@ -1,0 +1,52 @@
+> La versión de referencia es la inglesa ([usage-gui.md](usage-gui.md)); esta traducción la sigue.
+
+# Usar la aplicación de escritorio (Windows 10/11)
+
+`rv-report-gui.exe` es el mismo núcleo que la CLI con una ventana: elegir una carpeta de caso, revisar los ajustes,
+previsualizar cada sección, generar el dictamen. Qué hace cada botón y qué escribe, tarea por tarea:
+[quick-guide.es.md](quick-guide.es.md).
+
+![Ventana principal con el caso de muestra y la sección Resultados de la vista previa](images/gui-main.png)
+
+## Flujo de trabajo
+
+```mermaid
+flowchart LR
+    A["1 Case folder<br/>picker, drop, or RV Hub --case-dir"] --> B{"verified?"}
+    B -- no --> E["error shown, nothing enabled"]
+    B -- yes --> C["2 Report settings<br/>3 Trust"]
+    C --> P["4 Preview<br/>read-only, every section"]
+    P --> G["Generate report"]
+    G --> O["Open report / Open log folder"]
+```
+
+## La ventana
+
+| Zona | Controles |
+| --- | --- |
+| Cabecera | Marca RV, descriptor, versión, **Idioma de la interfaz** (EN/ES/FR, se aplica al instante) |
+| 1. Carpeta del caso | campo de ruta, **Examinar…** (Windows), arrastrar y soltar la carpeta; muestra el id del caso, los elementos registrados, la jurisdicción del caso y la carpeta de salida `<CASE>\runs\rv-report\<RUN-ID>` |
+| 2. Dictamen | estructura (según el caso / Colombia / Francia), idioma de los informes (EN, ES, FR, los tres), nombre e identificación del perito, archivo de mandato (comprobado al instante: UTF-8, ≤ 64 KiB), filtros de herramientas, 1–2 algoritmos de hash, **Versión final** |
+| 3. Confianza | sello de tiempo confiable + URL de la TSA, certificado de firma (.p12/.pfx) y contraseña (solo en memoria) |
+| 4. Vista previa por secciones | **Vista previa** verifica el caso y cada ejecución sin escribir nada; conteos (verificadas, excluidas, citados, no examinados) y la lista de secciones con su texto, desde el propio modelo de vista del dictamen |
+| Ejecución | **Generar dictamen** / Cancelar, progreso por ejecuciones, tiempo transcurrido, conteos del resultado, Abrir dictamen, Abrir carpeta de logs, advertencias (ejecuciones excluidas) |
+
+Cuando se inicia con una carpeta de caso (`--case-dir` de RV Hub, o una carpeta de caso soltada sobre el .exe) la
+vista previa se construye al instante.
+
+## Qué registra la GUI
+
+El log no existe antes de Generar, así que los ajustes se guardan con su hora (`at_utc`) y se escriben como las
+primeras entradas tras `run_started` / `case_linked`:
+
+`ui_case_dir_changed`, `ui_case_dir_from_launcher`, `ui_launch_argument_ignored`, `ui_jurisdiction_changed`,
+`ui_language_changed`, `ui_interface_language_changed`, `ui_examiner_changed`, `ui_mandate_changed` (ruta y SHA-256,
+nunca el texto), `ui_tool_filter_changed`, `ui_final_changed`, `ui_hash_selection_changed`, `ui_timestamp_changed`,
+`ui_signing_certificate_changed` (solo la ruta), `ui_preview_built` (conteos), `ui_start_clicked` (ajustes finales).
+La contraseña nunca se registra. `environment.json` guarda los ajustes de la GUI como su línea de comandos.
+
+## Mismos resultados que la línea de comandos
+
+La GUI llama a `run::run_assemble` exactamente como lo hace `rv-report assemble`; las pruebas de `state.rs` ejecutan el
+núcleo real con los ajustes de la GUI y comprueban el log de auditoría
+([src/gui/src/state.rs](../src/gui/src/state.rs)).

@@ -3,6 +3,7 @@
 This is the end-to-end guide for an examiner. It walks through one case, explains every output, says how to read
 each finding, and how to prove afterwards that nothing changed. Option lists are not repeated here:
 
+- the six common tasks in short, every GUI button and the exit codes: [quick-guide.md](quick-guide.md);
 - every command, option, default, example and exit code: [usage-cli.md](usage-cli.md) (generated from `--help`);
 - the desktop app, window by window: [usage-gui.md](usage-gui.md);
 - the case folder contract: [case-folder.md](case-folder.md);
@@ -37,7 +38,7 @@ sequenceDiagram
 | The installed tool is the genuine release | Court question: "how do you know what you ran?" | [installation.md](installation.md) steps 2–4 and 6 |
 | Hash policy | MD5/SHA-1 alone are not collision-resistant | Always include `sha256` (or `sha512`): `--hash sha256,md5` when an older record uses MD5 |
 | Clock | Audit times come from the workstation clock | Check Windows time sync before the run |
-| Jurisdiction | Selects the custody form | `--jurisdiction co` (default) or `fr`; in a case folder it is fixed at creation |
+| Jurisdiction | Selects the report's structure (Colombia or France) | `--jurisdiction co` or `fr`; default: the case's own jurisdiction (`case.json`), which always sets the custody forms |
 | Timestamp | Online TSA by default | `--no-timestamp` offline, then `rv-report timestamp` later; `--tsa-url` for a qualified / ECD TSA |
 | Examiner certificate | Signs every PDF report | `--sign-cert examiner.p12` ([signing](#7-signing-reports-with-the-examiner-certificate)) |
 | One case, one folder | Every tool of the case links to the same registry and case log | Create the case folder on the case volume, e.g. `D:\cases\CASE-2026-014` |
@@ -103,14 +104,17 @@ rv-report assemble --case-dir D:\cases\CASE-2026-014 --lang es --final --sign-ce
 certificate. Every assembly is a new run folder; the earlier drafts stay in the case.
 <!-- /forge:domain -->
 
-### 2.3 Verify the whole case
+### 2.4 Verify the whole case
 
 ```powershell
 rv-report verify-case D:\cases\CASE-2026-014
 ```
 
+Output on the sample case after the assembly of 2.2 (four tool runs and one report run; `case` is the copy):
+
 ```text
-OK  case CASE-2026-014: 4 case-log entries, 3 registered items, 1 runs verified: D:\cases\CASE-2026-014
+OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
+    outputs: 217 verified of 217 recorded by the runs' audit logs
 ```
 
 Every Rakvor tool has `verify-case` and they agree (a case written by the Rust build verifies with the Python
@@ -122,23 +126,29 @@ at its registered path and compare its digests with the registry (a path registe
 its latest registration):
 
 ```text
-rv-report verify-case D:\cases\CASE-2026-014 --rehash
-OK  case CASE-2026-014: 4 case-log entries, 3 registered items, 1 runs verified: D:\cases\CASE-2026-014
-    re-hashed 3 of 3 registered items: 3 match the registry
+rv-report verify-case case --rehash
+OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
+    outputs: 217 verified of 217 recorded by the runs' audit logs
+    re-hashed 0 of 4 registered items: 0 match the registry
+  warning: E0001 R:\evidence\images\edited-gimp.jpg: not reachable from this workstation: not re-hashed
+  warning: E0002 R:\evidence\images\photo.webp: not reachable from this workstation: not re-hashed
+  warning: E0003 R:\evidence\notes\acta.txt: not reachable from this workstation: not re-hashed
+  warning: E0004 R:\evidence\pdf\edited-incremental.pdf: not reachable from this workstation: not re-hashed
 ```
 
-A file that differs is listed as `E0002 <path>: sha256 differs from the registry (registered …, now …)` and the
+The sample evidence was registered on drive `R:`, so on another workstation every item is a warning; with the
+evidence reachable, the line reads `re-hashed N of N registered items: N match the registry`. A file that differs is listed as `E0002 <path>: sha256 differs from the registry (registered …, now …)` and the
 exit code is 3; a file not reachable from this workstation is a warning, not a failure.
 
-### 2.4 The same from the desktop app
+### 2.5 The same from the desktop app
 
-Start **RV Report**, fill **Case folder** in section 1 (and **Case ID** plus the custody form's jurisdiction for a
-new case), add the evidence (files, folders, drag and drop) — or none, to re-examine every registered item — tick
-one or two hash algorithms, set the report language and examiner in *3. Reports*, the timestamp and certificate in
-*4. Trust*, then **Start review**. The output folder is derived from the case folder and locked; the result panel
-lists every evidence id and its status. Every setting you change before starting is written to the run's audit log
-(`ui_*` actions). The engine, outputs and findings are the same as the CLI's. Details:
-[usage-gui.md](usage-gui.md).
+Start **RV Report**, choose the case folder in *1. Case folder* (**Browse…**, or drop the folder on the window; it is
+verified at once), set the structure, report language, examiner, mandate, tool filters, hash algorithms and **Final
+version** in *2. Report*, the timestamp and certificate in *3. Trust*, press **Preview** in *4. Section preview* to
+read every section without writing anything, then **Generate report**. The output folder is derived from the case
+folder (`<CASE>\runs\rv-report\<RUN-ID>`); **Open report** and **Open log folder** open the result. Every setting
+you change before starting is written to the run's audit log (`ui_*` actions). The engine, outputs and findings are
+the same as the CLI's. Details: [usage-gui.md](usage-gui.md).
 
 ### Starting from RV Hub: `--case-dir` and `describe --json`
 
@@ -146,8 +156,9 @@ RV Hub (the Rakvor launcher) finds the installed tools, opens them on a case fol
 file. It relies on two entry points of RV Report:
 
 - **`rv-report-gui.exe --case-dir <CASE> [FILES...]`** starts the desktop app with **Case folder** already filled
-  (`--case-dir=<CASE>` also works). Other arguments are pre-loaded as evidence, as when files are dropped on the
-  icon. The preset is written to the run's audit log as `ui_case_dir_from_launcher` (path and `at_utc`) followed by
+  (`--case-dir=<CASE>` also works); a verified case opens on its section preview. Without `--case-dir`, a case
+  folder given as an argument (or dropped on the icon) is opened the same way; other arguments are ignored. The
+  preset is written to the run's audit log as `ui_case_dir_from_launcher` (path and `at_utc`) followed by
   `ui_case_dir_changed`. `--case-dir` without a folder is ignored: the window says so and the audit log records
   `ui_launch_argument_ignored`.
 - **`rv-report describe --json`** prints one JSON object (sorted keys) that RV Hub reads; it is hidden from
@@ -227,8 +238,9 @@ are repeated on stderr. RV Report always works inside a case folder; `--out` is 
 ## 6. Timestamps
 
 By default each run asks the TSA (`http://timestamp.digicert.com`, change with `--tsa-url`) to sign the audit
-chain head just before the statistics report is written. The token covers every evidence digest, finding and
-item-report digest recorded before it, not the statistics report and `run_finished` written after it
+chain head just before the statistics report is written. The token covers every source digest, quotation and
+report digest recorded before it (the expert report and the item reports included), not the statistics report and
+`run_finished` written after it
 ([theory.md B8](theory.md#b8-rfc-3161-trusted-timestamp)).
 
 | Situation | What happens | What to do |
@@ -273,12 +285,13 @@ it is the evidence that the time is genuine.
 
 ## 7. Signing reports with the examiner certificate
 
-`--sign-cert <file.p12|.pfx>` signs **every PDF report** (statistics, technical, summary, custody) with your own
-certificate (RSA keys only). The password is read from the environment variable named by `--sign-pass-env`
-(default `RV_SIGN_PASSWORD`) or asked for on the terminal (nothing is echoed while you type). It is never logged;
-the log records `signing_certificate_loaded` with the subject and the certificate's SHA-256, and every report prints
-both (`Signed by <subject> (certificate SHA-256 <fingerprint>)`). A wrong password stops the run (`run_failed`, exit 1) before any evidence is read. In the GUI: *4. Trust →
-Signing certificate* and *Certificate password* (kept in memory only).
+`--sign-cert <file.p12|.pfx>` signs **every PDF report** (the expert report, statistics, technical, summary,
+custody) with your own certificate (RSA keys only). The password is read from the environment variable named by
+`--sign-pass-env` (default `RV_SIGN_PASSWORD`) or asked for on the terminal (nothing is echoed while you type). It is
+never logged; the log records `signing_certificate_loaded` with the subject and the certificate's SHA-256, and every
+report prints both (`Signed by <subject> (certificate SHA-256 <fingerprint>)`). A wrong password stops the run
+(`run_failed`, exit 1) before any run is verified or quoted. In the GUI: *3. Trust → Signing certificate* and
+*Certificate password* (kept in memory only).
 
 ```powershell
 $s = Read-Host "Certificate password" -AsSecureString
@@ -300,29 +313,28 @@ Anyone — you, a colleague, an opposing expert — can check a run with its log
 evidence copy:
 
 ```powershell
-rv-report verify-log D:\cases\CASE-2026-014\runs\rv-report\20261021T154339Z-6e298b\logs
-# OK  25 entries, chain intact: …\audit.jsonl
-#     timestamp 2026-10-21T15:43:40Z by http://127.0.0.1:33481/tsr covers entry #22
-#     truncation: the final entry #25 is anchored by the case log (run_finished)
-#     outputs: 38 verified of 38 recorded (md5, sha256)
-#     not re-hashed: logs/timestamp-00022.tsr (RFC 3161 token: checked by the timestamp verification)
+rv-report verify-log case\runs\rv-report\20261130T224417Z-66609f\logs
+# OK  31 entries, chain intact: case\runs\rv-report\20261130T224417Z-66609f\logs\audit.jsonl
+#     timestamp 2026-11-30T22:44:26Z by http://timestamp.digicert.com covers entry #30: TSA signature valid (…); chain not checked (…)
+#     truncation: entries up to #30 are anchored by the case log (run_finished); 1 entry after it (timestamp_obtained) cannot be proven complete
+#     outputs: 52 verified of 53 recorded (sha256), 1 skipped
+#     not re-hashed: logs/timestamp-00030.tsr (RFC 3161 token: checked by the timestamp verification)
 ```
 
-The last line says what vouches for the length of the log. A standalone run with a timestamp prints
-`truncation: entries up to #22 are anchored by the RFC 3161 timestamp (timestamp-00022.json); 3 entries after it
-(timestamp_obtained, statistics_report_written, run_finished) cannot be proven complete`; a standalone run without
-a timestamp prints `truncation not detectable without a timestamp or case record`. A log shorter than its
-timestamp or case record is `BROKEN` (`truncated: …`, exit 3).
+The `truncation:` line says what vouches for the length of the log. That run (on a copy of the sample case) was
+assembled offline and timestamped afterwards with `rv-report timestamp`, so one entry follows the audit head that
+the case log recorded. A run timestamped during the assembly prints `truncation: the final entry #N is anchored by
+the case log (run_finished)`. A log shorter than its timestamp or case record is `BROKEN` (`truncated: …`, exit 3).
 
-The `outputs:` line is the re-hash of every file the log says the run wrote (each item's reports, the statistics
-reports, `hashes.csv`, `environment.json`), with every algorithm the log recorded; the latest entry for a file
-wins. A file edited, deleted or replaced after the run makes the run `BROKEN` (exit 3) and is named:
+The `outputs:` line is the re-hash of every file the log says the run wrote (the expert report, each item's reports,
+the statistics reports, `hashes.csv`, `environment.json`), with every algorithm the log recorded; the latest entry
+for a file wins. A file edited, deleted or replaced after the run makes the run `BROKEN` (exit 3) and is named:
 
 ```text
 BROKEN  …udit.jsonl
-  - output reports/statistics.json: sha256 differs from audit entry #37 (recorded e8ed…, now 73cb…): edited or replaced after the run
-  - output reports/items/00002-photo.jpg/technical.en.pdf: missing (recorded by audit entry #31): deleted or moved after the run
-    outputs: 36 verified of 38 recorded (sha256), 1 missing, 1 changed
+  - output reports/expert-report.es.pdf: missing (recorded by audit entry #18): deleted or moved after the run
+  - output reports/statistics.json: sha256 differs from audit entry #27 (recorded 60b3…, now bce5…): edited or replaced after the run
+    outputs: 50 verified of 52 recorded (sha256), 1 missing, 1 changed
 ```
 
 A recorded path that is absolute, contains `..`, or resolves outside the run folder through a symlink or junction is
@@ -354,6 +366,8 @@ for line in (log / "audit.jsonl").open(encoding="utf-8"):
         files = {rep / d["folder"] / k: v for k, v in d["files"].items()}
     elif a == "statistics_report_written":
         files = {rep / k: v for k, v in d["files"].items()}
+    elif a == "output_written":
+        files = {rep / d["file"]: d["hashes"]}
     elif a in ("environment_recorded", "hash_register_written"):
         files = {log / e["item"]: d}
     else:
@@ -368,8 +382,8 @@ print(f"{checked} files checked, {bad} mismatches"); sys.exit(3 if bad else 0)
 EOF
 ```
 
-On the sample run (3 items, one language) this checks 38 files; appending one byte to `statistics.json` gives
-`MISMATCH … statistics.json` and exit code 3. A single file in PowerShell: `(Get-FileHash <file> -Algorithm
+On a report run of the sample case (4 items, one language) this checks 52 files, as many as the `outputs:` line of
+`verify-log`; appending one byte to `statistics.json` gives `MISMATCH … statistics.json` and exit code 3. A single file in PowerShell: `(Get-FileHash <file> -Algorithm
 SHA256).Hash.ToLower()` and search the value in `audit.jsonl`.
 
 ## 9. Troubleshooting
@@ -398,9 +412,7 @@ SHA256).Hash.ToLower()` and search the value in `audit.jsonl`.
 
 | Message | Fix |
 | --- | --- |
-| `… is not a case folder yet: give --case ID (and --jurisdiction) to create it` | First run in a new case folder: add `--case` |
-| `the case folder … belongs to case X, not Y` | Wrong folder or wrong `--case`; leave `--case` out after creation |
-| `evidence id(s) not in the case registry: E0042` | Check `evidence\registry.csv`; ids are `E` + number (`e7` = `E0007`) |
+| `the case folder … belongs to case X, not Y` | Wrong folder or wrong `--case`; `--case` is optional (the id is read from `case.json`) |
 | `refusing to extend a broken case (…)` / `the case folder … fails verification` | Run `verify-case`; investigate what changed; **do not repair** a case log by hand — open a new case folder and document why |
 | `the case log is locked by <tool> run <id> (since …)` | Another tool is writing; wait and run again |
 | `stale case lock … held by … for more than 10 minutes` | Make sure no Rakvor tool is working on the case, then delete `case-log.lock` by hand (never automatic) and note it in the case file |
@@ -408,5 +420,5 @@ SHA256).Hash.ToLower()` and search the value in `audit.jsonl`.
 | `only RSA signing certificates are supported` | Use an RSA certificate (ECDSA is not supported for report signing) |
 | `warning: timestamp pending (…)` | See [Timestamps](#6-timestamps) |
 | `refusing to append to a broken audit log` (`timestamp`) | The log was edited; investigate with `verify-log`; do not repair |
-| `no audit log at …: nothing to timestamp` (`timestamp`) | Point at the run's `logs\<RUN-ID>` folder (or its `audit.jsonl`) |
+| `no audit log at …: nothing to timestamp` (`timestamp`) | Point at the run's `<CASE>\runs\rv-report\<RUN-ID>\logs` folder (or its `audit.jsonl`) |
 | `truncated: …` (`verify-log`) | Entries were removed from the end of the log after the timestamp or the case record was made; investigate, do not repair |

@@ -50,19 +50,27 @@ DESCRIPTION:
 
 const ASSEMBLE_AFTER_HELP: &str = "\
 EXAMPLES:
-  Draft report of a case, structure and language of the case (Colombia -> use Spanish):
+  Draft report of a case, structure of the case (Colombia), in Spanish:
     rv-report assemble --case-dir E:\\CASE-014 --lang es
-  French structure, French and English, with the examiner's id and the mandate text:
-    rv-report assemble --case-dir E:\\CASE-014 --jurisdiction fr --lang fr,en \\
-      --actor \"Ana Ruiz\" --examiner-id \"CA Paris 2026-117\" --mandate E:\\CASE-014\\mandat.txt
-  Only the PDF and image analyses, two hashes, machine-readable progress:
-    rv-report assemble --case-dir E:\\CASE-014 --include-tool rv-pdfauth,rv-imgauth \\
-      --hash sha256,md5 --progress jsonl
-  After review, the final version signed with the examiner's certificate:
+  French structure, French and English reports, name the examiner:
+    rv-report assemble --case-dir E:\\CASE-014 --jurisdiction fr --lang fr,en --actor \"Ana Ruiz\"
+  Quote the mandate (UTF-8 text, at most 64 KiB); print the expert's identification:
+    rv-report assemble --case-dir E:\\CASE-014 --mandate E:\\CASE-014\\mandato.txt
+    rv-report assemble --case-dir E:\\CASE-014 --lang es --examiner-id TP-12345
+  Only some tools' runs, two hash algorithms, machine-readable progress:
+    rv-report assemble --case-dir E:\\CASE-014 --include-tool rv-pdfauth,rv-imgauth --hash sha256,md5
+    rv-report assemble --case-dir E:\\CASE-014 --exclude-tool rv-timeline --progress jsonl
+  Offline lab: no timestamp request now; add it later with `rv-report timestamp <LOG>`:
+    rv-report assemble --case-dir E:\\CASE-014 --no-timestamp
+  After review, the final version; then the same, signed with the examiner's certificate:
+    rv-report assemble --case-dir E:\\CASE-014 --lang es --final
     rv-report assemble --case-dir E:\\CASE-014 --lang es --final --sign-cert C:\\certs\\perito.p12
   Then verify the run's audit log and the whole case:
-    rv-report verify-log E:\\CASE-014\\runs\\rv-report\\<RUN-ID>\\logs
+    rv-report verify-log E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3\\logs
     rv-report verify-case E:\\CASE-014
+  The summary starts with DONE, \"DONE (to review: excluded runs or medium/high signals)\" (exit
+  code 3) or CANCELLED, then gives the case, the report (draft or final), the runs, the findings
+  quoted, the signals, the timestamp and the log folder.
 
 EXIT CODES:
   0    Report assembled; every run used verified and no medium- or high-severity signal.
@@ -156,9 +164,14 @@ CHECKS:
     is rejected and not read. Output: \"outputs: N verified of M recorded (algorithms)\".
 
 EXAMPLES:
-  rv-report verify-log rakvor-out/logs/20261019T101500Z-a1b2c3/audit.jsonl
-  rv-report verify-log E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3\\logs
-  rv-report verify-log E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3\\logs --tsa-ca roots.pem
+  Verify a report run (its log folder, or the audit.jsonl in it):
+    rv-report verify-log E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3\\logs
+    rv-report verify-log E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3\\logs\\audit.jsonl
+  From the run folder (cd E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3), also check
+  the TSA certificate chain against the TSA's own root certificates:
+    rv-report verify-log logs --tsa-ca tsa-roots.pem
+  An intact log prints \"OK  <N> entries, chain intact\", then the timestamp, truncation and
+  outputs lines; an altered one prints BROKEN and one line per problem (exit code 3).
 
 EXIT CODES:
   0  The chain is intact and agrees with its timestamps and case record (if any), and every
@@ -183,7 +196,8 @@ EXIT CODES:
     /// Check every hash algorithm against known-answer test vectors.
     #[command(after_long_help = "\
 EXAMPLES:
-  rv-report self-test
+  Check this build before casework (one PASS or FAIL line per algorithm):
+    rv-report self-test
 
 EXIT CODES:
   0  All algorithms give the published answer for the input \"abc\".
@@ -192,8 +206,13 @@ EXIT CODES:
     /// Add an RFC 3161 timestamp to a finished run (e.g. after working offline).
     #[command(after_long_help = "\
 EXAMPLES:
-  rv-report timestamp E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3\\logs
-  rv-report timestamp E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3\\logs --tsa-url https://freetsa.org/tsr
+  The run was offline (timestamp_pending): add the timestamp once the network is back:
+    rv-report timestamp E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3\\logs
+  From the run folder (cd E:\\CASE-014\\runs\\rv-report\\20261019T101500Z-a1b2c3): another RFC
+  3161 authority, or the examiner named in the new audit entry:
+    rv-report timestamp logs --tsa-url https://freetsa.org/tsr
+    rv-report timestamp logs --actor \"Ana Ruiz\"
+  Success prints \"OK  timestamp <TIME> by <TSA> covers entry #<N>\"; then run verify-log.
 
 EXIT CODES:
   0  Timestamp obtained and logged.
@@ -230,8 +249,12 @@ CHECKS:
     and its digests are compared with the registry (the latest registration of a path).
 
 EXAMPLES:
-  rv-report verify-case E:\\CASE-014
-  rv-report verify-case E:\\CASE-014 --rehash
+  Check the case log, the registry and every run of the case (the report runs and the others'):
+    rv-report verify-case E:\\CASE-014
+  Also read every registered item again and compare it with the registry:
+    rv-report verify-case E:\\CASE-014 --rehash
+  An intact case prints \"OK  case <ID>: ...\" and an outputs line; a failed check prints
+  BROKEN and one line per problem (exit code 3).
 
 EXIT CODES:
   0  The case folder is intact (warnings, e.g. a run still in progress or an item not
@@ -264,8 +287,10 @@ OFF SWITCH:
   %APPDATA%\\Rakvor (RV Hub's setting), turns the check off for every Rakvor tool.
 
 EXAMPLES:
-  rv-report update-check
-  rv-report update-check --json
+  Ask whether a newer release is published (one line):
+    rv-report update-check
+  The same answer as JSON, for scripts:
+    rv-report update-check --json
 
 EXIT CODES:
   0  This is the latest release, or the check is turned off.
@@ -279,7 +304,13 @@ EXIT CODES:
         json: bool,
     },
     /// Print the full help of every command as Markdown (used to generate docs/usage-cli.md).
-    #[command(hide = true)]
+    #[command(
+        hide = true,
+        after_long_help = "\
+EXAMPLES:
+  Regenerate the command-line reference:
+    rv-report docs-cli > docs/usage-cli.md"
+    )]
     DocsCli,
     /// Describe this tool as JSON (schema rakvor.describe/1) for RV Hub and scripts.
     #[command(hide = true, after_long_help = DESCRIBE_AFTER_HELP)]
@@ -304,7 +335,8 @@ DESCRIPTION:
   read or written; no audit log is created.
 
 EXAMPLES:
-  rv-report describe --json
+  Print the description that RV Hub reads:
+    rv-report describe --json
 
 EXIT CODES:
   0  The description was printed.";
@@ -1043,5 +1075,141 @@ fn update_check(json: bool) -> u8 {
         update::Check::Available { .. } => 3,
         update::Check::Failed { .. } => 1,
         update::Check::UpToDate { .. } | update::Check::Disabled { .. } => 0,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The command lines listed under EXAMPLES: in a long help (lines that start with the tool name).
+    fn examples(help: &str) -> Vec<String> {
+        let Some(section) = help.split("EXAMPLES:\n").nth(1) else {
+            return vec![];
+        };
+        // Commands are indented by 4. clap wraps a long one onto further lines with the same indent (a longer
+        // tool name after scaffolding can push it past the width): those lines continue the command.
+        let prefix = format!("{} ", TOOL_NAME);
+        let mut out: Vec<String> = vec![];
+        let mut in_command = false;
+        for l in section
+            .lines()
+            .take_while(|l| l.is_empty() || l.starts_with(' '))
+        {
+            let t = l.trim();
+            if t.starts_with(&prefix) {
+                out.push(t.to_string());
+                in_command = true;
+            } else if in_command && l.starts_with("    ") && !t.is_empty() {
+                if let Some(last) = out.last_mut() {
+                    last.push(' ');
+                    last.push_str(t);
+                }
+            } else {
+                in_command = false;
+            }
+        }
+        out
+    }
+
+    /// Splits an example like a shell would for these simple lines: whitespace, "double quotes", and a final
+    /// `> FILE` redirection that is not an argument.
+    fn split_args(line: &str) -> Vec<String> {
+        let (mut args, mut cur, mut quoted, mut any) = (vec![], String::new(), false, false);
+        for c in line.chars() {
+            match c {
+                '"' => {
+                    quoted = !quoted;
+                    any = true;
+                }
+                c if c.is_whitespace() && !quoted => {
+                    if any {
+                        args.push(std::mem::take(&mut cur));
+                        any = false;
+                    }
+                }
+                c => {
+                    cur.push(c);
+                    any = true;
+                }
+            }
+        }
+        if any {
+            args.push(cur);
+        }
+        if let Some(i) = args.iter().position(|a| a == ">") {
+            args.truncate(i);
+        }
+        args
+    }
+
+    /// Every (sub)command below the root with its path of names: `["assemble"]`, `["verify-log"]`, …
+    fn commands(
+        cmd: &clap::Command,
+        path: Vec<String>,
+        out: &mut Vec<(Vec<String>, clap::Command)>,
+    ) {
+        for sub in cmd.get_subcommands().filter(|s| s.get_name() != "help") {
+            let mut p = path.clone();
+            p.push(sub.get_name().to_string());
+            out.push((p.clone(), sub.clone()));
+            commands(sub, p, out);
+        }
+    }
+
+    #[test]
+    fn every_subcommand_has_worked_examples_that_parse() {
+        let mut root = Cli::command().term_width(100);
+        root.build();
+        let mut all = vec![];
+        commands(&root, vec![], &mut all);
+        let mut checked = 0;
+        for (path, sub) in all {
+            let help = sub.clone().render_long_help().to_string();
+            let lines = examples(&help);
+            assert!(
+                lines
+                    .first()
+                    .is_some_and(|l| split_args(l).get(1..=path.len()) == Some(&path[..])),
+                "`{} {}` has no EXAMPLES of itself",
+                TOOL_NAME,
+                path.join(" ")
+            );
+            for line in lines {
+                let args = split_args(&line);
+                if let Err(e) = Cli::try_parse_from(&args) {
+                    panic!("example `{}` does not parse: {}", line, e);
+                }
+                checked += 1;
+            }
+        }
+        assert!(checked >= 23, "{} examples", checked);
+    }
+
+    /// tests/examples.rs runs the examples of every subcommand that docs-cli documents (visible ones and
+    /// `describe`, with their visible children) plus `docs-cli`; any other hidden subcommand would be only
+    /// parsed, so it must be added there.
+    #[test]
+    fn example_runner_sees_every_subcommand() {
+        let mut root = Cli::command();
+        root.build();
+        let mut all = vec![];
+        commands(&root, vec![], &mut all);
+        for (path, sub) in all {
+            let name = path.join(" ");
+            assert!(
+                !sub.is_hide_set() || name == "describe" || name == "docs-cli",
+                "hidden subcommand `{}`: run its examples in tests/examples.rs (or list it in PARSE_ONLY there)",
+                name
+            );
+        }
+    }
+
+    #[test]
+    fn split_args_handles_quotes_and_redirection() {
+        assert_eq!(
+            split_args(r#"rv-report timestamp L --actor "Ana Ruiz" > out.txt"#),
+            ["rv-report", "timestamp", "L", "--actor", "Ana Ruiz"]
+        );
     }
 }

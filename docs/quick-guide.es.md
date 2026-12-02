@@ -173,7 +173,9 @@ salida 2 significa un nombre que no es un nombre de herramienta Rakvor (`rv-…`
    documento.
 2. Ponga la contraseña del certificado en la variable de entorno `RV_SIGN_PASSWORD` (o en la que nombra
    `--sign-pass-env`). Sin ella, el terminal pide la contraseña; no se muestra nada y nunca se registra.
-3. Componga la versión final, firmada con su certificado (`.p12`/`.pfx`, RSA):
+3. Componga la versión final, firmada con su certificado (`.p12`/`.pfx`, RSA). Cada composición usa solo las
+   opciones de su propio comando: vuelva a dar `--examiner-id`, `--mandate` y `--jurisdiction` si el borrador los
+   tenía (el comando de abajo es la forma más corta de la muestra):
 
    ```powershell
    rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --final --sign-cert perito.p12 --no-timestamp
@@ -224,7 +226,9 @@ ningún dictamen.
 **Qué escribe:** nada. Solo lee.
 
 **Cómo leer el resultado:** `OK` (código de salida 0) significa que ninguna entrada fue editada, borrada o reordenada,
-que el log sigue terminando con la entrada que registró el registro del caso (línea `truncation`), que cada sello de
+que el log sigue llegando a la entrada que registró el registro del caso (la línea `truncation` dice qué entradas
+están ancladas; las posteriores, como un `timestamp_obtained` añadido después, no se pueden probar completas), que
+cada sello de
 tiempo coincide, y que el dictamen, cada informe de elemento, `hashes.csv` y `environment.json` conservan los hashes
 que registró el log. `BROKEN` (código de salida 3) lista un problema por línea. El código de salida 1 significa que el
 log o el archivo `--tsa-ca` no se puede leer. La revocación del certificado de la TSA nunca se comprueba.

@@ -174,7 +174,9 @@ nom qui n'est pas un nom d'outil Rakvor (`rv-…`).
 2. Mettez le mot de passe du certificat dans la variable d'environnement `RV_SIGN_PASSWORD` (ou celle que nomme
    `--sign-pass-env`). Sans elle, le terminal demande le mot de passe ; rien n'est affiché et il n'est jamais
    journalisé.
-3. Assemblez la version finale, signée avec votre certificat (`.p12`/`.pfx`, RSA) :
+3. Assemblez la version finale, signée avec votre certificat (`.p12`/`.pfx`, RSA). Chaque assemblage n'utilise que
+   les options de sa propre commande : redonnez `--examiner-id`, `--mandate` et `--jurisdiction` si le projet les
+   avait (la commande ci-dessous est la forme la plus courte de l'exemple) :
 
    ```powershell
    rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --final --sign-cert perito.p12 --no-timestamp
@@ -225,8 +227,9 @@ exécution, et aucun rapport n'est écrit.
 **Ce qu'elle écrit :** rien. Elle lit seulement.
 
 **Comment lire le résultat :** `OK` (code de sortie 0) signifie qu'aucune entrée n'a été modifiée, supprimée ou
-réordonnée, que le journal se termine toujours par l'entrée que le journal de l'affaire a enregistrée (ligne
-`truncation`), que chaque jeton d'horodatage correspond, et que le rapport d'expertise, chaque rapport d'élément,
+réordonnée, que le journal atteint toujours l'entrée que le journal de l'affaire a enregistrée (la ligne
+`truncation` dit quelles entrées sont ancrées ; celles d'après, comme un `timestamp_obtained` ajouté plus tard, ne
+peuvent pas être prouvées complètes), que chaque jeton d'horodatage correspond, et que le rapport d'expertise, chaque rapport d'élément,
 `hashes.csv` et `environment.json` ont toujours les empreintes notées dans le journal. `BROKEN` (code de sortie 3)
 liste un problème par ligne. Le code de sortie 1 signifie que le journal ou le fichier `--tsa-ca` ne peut pas être lu.
 La révocation du certificat de la TSA n'est jamais contrôlée.

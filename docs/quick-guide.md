@@ -164,7 +164,9 @@ run is left out. Exit code 2 means a name that is not a Rakvor tool name (`rv-â€
    language is missing, and write your opinion and declaration in your own document.
 2. Put the certificate password in the environment variable `RV_SIGN_PASSWORD` (or the one named by
    `--sign-pass-env`). Without it, the terminal asks for the password; nothing is echoed and it is never logged.
-3. Assemble the final version, signed with your certificate (`.p12`/`.pfx`, RSA):
+3. Assemble the final version, signed with your certificate (`.p12`/`.pfx`, RSA). Each assembly uses only the
+   options of its own command: give again the draft's `--examiner-id`, `--mandate` and `--jurisdiction` if it had
+   them (the command below is the sample's shortest form):
 
    ```powershell
    rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --final --sign-cert perito.p12 --no-timestamp
@@ -214,7 +216,9 @@ is wrong: the run stops (`run_failed`) before any run is verified or quoted, and
 **What it writes:** nothing. It only reads.
 
 **How to read the result:** `OK` (exit code 0) means that no entry was edited, deleted or re-ordered, that the log
-still ends with the entry the case log recorded (`truncation` line), that each timestamp token matches, and that the
+still reaches the entry the case log recorded (the `truncation` line says which entries are anchored; entries
+after it, such as a later `timestamp_obtained`, cannot be proven complete), that each timestamp token matches, and
+that the
 expert report, every item report, `hashes.csv` and `environment.json` still have the digests the log recorded.
 `BROKEN` (exit code 3) lists one problem per line. Exit code 1 means that the log or the `--tsa-ca` file cannot be
 read. Revocation of the TSA certificate is never checked.

@@ -206,19 +206,27 @@ Options:
           Print help (see a summary with '-h')
 
 EXAMPLES:
-  Draft report of a case, structure and language of the case (Colombia -> use Spanish):
+  Draft report of a case, structure of the case (Colombia), in Spanish:
     rv-report assemble --case-dir E:\CASE-014 --lang es
-  French structure, French and English, with the examiner's id and the mandate text:
-    rv-report assemble --case-dir E:\CASE-014 --jurisdiction fr --lang fr,en \
-      --actor "Ana Ruiz" --examiner-id "CA Paris 2026-117" --mandate E:\CASE-014\mandat.txt
-  Only the PDF and image analyses, two hashes, machine-readable progress:
-    rv-report assemble --case-dir E:\CASE-014 --include-tool rv-pdfauth,rv-imgauth \
-      --hash sha256,md5 --progress jsonl
-  After review, the final version signed with the examiner's certificate:
+  French structure, French and English reports, name the examiner:
+    rv-report assemble --case-dir E:\CASE-014 --jurisdiction fr --lang fr,en --actor "Ana Ruiz"
+  Quote the mandate (UTF-8 text, at most 64 KiB); print the expert's identification:
+    rv-report assemble --case-dir E:\CASE-014 --mandate E:\CASE-014\mandato.txt
+    rv-report assemble --case-dir E:\CASE-014 --lang es --examiner-id TP-12345
+  Only some tools' runs, two hash algorithms, machine-readable progress:
+    rv-report assemble --case-dir E:\CASE-014 --include-tool rv-pdfauth,rv-imgauth --hash sha256,md5
+    rv-report assemble --case-dir E:\CASE-014 --exclude-tool rv-timeline --progress jsonl
+  Offline lab: no timestamp request now; add it later with `rv-report timestamp <LOG>`:
+    rv-report assemble --case-dir E:\CASE-014 --no-timestamp
+  After review, the final version; then the same, signed with the examiner's certificate:
+    rv-report assemble --case-dir E:\CASE-014 --lang es --final
     rv-report assemble --case-dir E:\CASE-014 --lang es --final --sign-cert C:\certs\perito.p12
   Then verify the run's audit log and the whole case:
-    rv-report verify-log E:\CASE-014\runs\rv-report\<RUN-ID>\logs
+    rv-report verify-log E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3\logs
     rv-report verify-case E:\CASE-014
+  The summary starts with DONE, "DONE (to review: excluded runs or medium/high signals)" (exit
+  code 3) or CANCELLED, then gives the case, the report (draft or final), the runs, the findings
+  quoted, the signals, the timestamp and the log folder.
 
 EXIT CODES:
   0    Report assembled; every run used verified and no medium- or high-severity signal.
@@ -322,9 +330,14 @@ CHECKS:
     is rejected and not read. Output: "outputs: N verified of M recorded (algorithms)".
 
 EXAMPLES:
-  rv-report verify-log rakvor-out/logs/20261019T101500Z-a1b2c3/audit.jsonl
-  rv-report verify-log E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3\logs
-  rv-report verify-log E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3\logs --tsa-ca roots.pem
+  Verify a report run (its log folder, or the audit.jsonl in it):
+    rv-report verify-log E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3\logs
+    rv-report verify-log E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3\logs\audit.jsonl
+  From the run folder (cd E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3), also check
+  the TSA certificate chain against the TSA's own root certificates:
+    rv-report verify-log logs --tsa-ca tsa-roots.pem
+  An intact log prints "OK  <N> entries, chain intact", then the timestamp, truncation and
+  outputs lines; an altered one prints BROKEN and one line per problem (exit code 3).
 
 EXIT CODES:
   0  The chain is intact and agrees with its timestamps and case record (if any), and every
@@ -347,7 +360,8 @@ Options:
           Print help (see a summary with '-h')
 
 EXAMPLES:
-  rv-report self-test
+  Check this build before casework (one PASS or FAIL line per algorithm):
+    rv-report self-test
 
 EXIT CODES:
   0  All algorithms give the published answer for the input "abc".
@@ -382,9 +396,13 @@ Options:
           Print help (see a summary with '-h')
 
 EXAMPLES:
-  rv-report timestamp E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3\logs
-  rv-report timestamp E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3\logs --tsa-url
-  https://freetsa.org/tsr
+  The run was offline (timestamp_pending): add the timestamp once the network is back:
+    rv-report timestamp E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3\logs
+  From the run folder (cd E:\CASE-014\runs\rv-report\20261019T101500Z-a1b2c3): another RFC
+  3161 authority, or the examiner named in the new audit entry:
+    rv-report timestamp logs --tsa-url https://freetsa.org/tsr
+    rv-report timestamp logs --actor "Ana Ruiz"
+  Success prints "OK  timestamp <TIME> by <TSA> covers entry #<N>"; then run verify-log.
 
 EXIT CODES:
   0  Timestamp obtained and logged.
@@ -427,8 +445,12 @@ CHECKS:
     and its digests are compared with the registry (the latest registration of a path).
 
 EXAMPLES:
-  rv-report verify-case E:\CASE-014
-  rv-report verify-case E:\CASE-014 --rehash
+  Check the case log, the registry and every run of the case (the report runs and the others'):
+    rv-report verify-case E:\CASE-014
+  Also read every registered item again and compare it with the registry:
+    rv-report verify-case E:\CASE-014 --rehash
+  An intact case prints "OK  case <ID>: ..." and an outputs line; a failed check prints
+  BROKEN and one line per problem (exit code 3).
 
 EXIT CODES:
   0  The case folder is intact (warnings, e.g. a run still in progress or an item not
@@ -466,8 +488,10 @@ OFF SWITCH:
   %APPDATA%\Rakvor (RV Hub's setting), turns the check off for every Rakvor tool.
 
 EXAMPLES:
-  rv-report update-check
-  rv-report update-check --json
+  Ask whether a newer release is published (one line):
+    rv-report update-check
+  The same answer as JSON, for scripts:
+    rv-report update-check --json
 
 EXIT CODES:
   0  This is the latest release, or the check is turned off.
@@ -502,7 +526,8 @@ DESCRIPTION:
   read or written; no audit log is created.
 
 EXAMPLES:
-  rv-report describe --json
+  Print the description that RV Hub reads:
+    rv-report describe --json
 
 EXIT CODES:
   0  The description was printed.

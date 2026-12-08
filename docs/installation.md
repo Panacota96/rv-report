@@ -40,7 +40,7 @@ flowchart TB
 | Disk | The two executables and the docs (a few MB); outputs need about 11 report files per item for one language (19 with `--lang all`) plus the logs. |
 | Memory | Files are streamed in 1 MiB chunks: memory use does not grow with file size. |
 | Graphics | None required: the GUI also runs on VMs without a GPU driver (software rendering). |
-| Network | None, except the optional timestamp request (see [step 7](#7-offline-and-air-gapped-use)). |
+| Network | None, except the optional timestamp request (see [step 7](#7-offline-and-air-gapped-use)) and the optional release check (next row). |
 | Release check | Optional, notify only: the desktop app at start-up and `rv-report update-check` read the public latest-release page on github.com ([Release check](#release-check)); `RV_NO_UPDATE_CHECK=1` turns it off. |
 
 ## 1. Download
@@ -179,9 +179,9 @@ rv-report --version
 rv-report self-test
 ```
 
-`self-test` prints `PASS` for md5, sha1, sha256, sha512, sha3-256 and blake3 (known answers for `"abc"`), exit code
-0. It tests the hash implementations only. Then run the synthetic sample, which exercises type detection,
-verification of every run, quoting, reports and the audit chain:
+`self-test` prints `PASS` for md5, sha1, sha256, sha512, sha3-256 and blake3 (known answers for `"abc"`), exit
+code 0. It tests the hash implementations only. Then run the synthetic sample, which exercises the verification of
+the case and of every run, quoting, reports and the audit chain:
 
 ```powershell
 # portable zip (script included): self-test, assemble on a copy of the sample case, verify-log, verify-case
@@ -217,12 +217,14 @@ TSA, [src/core/src/trust.rs](../src/core/src/trust.rs)). There is no telemetry o
 | --- | --- |
 | One CLI run | `--no-timestamp` |
 | All CLI runs on this PC / session | `$env:RV_NO_TIMESTAMP = "1"` (or set it as a user environment variable) |
-| GUI | untick **4. Trust → Trusted timestamp** before *Start review* |
+| GUI | untick **3. Trust → Trusted timestamp** before **Generate report** |
 
 An offline run with the timestamp enabled still completes: it logs `timestamp_pending` and the statistics report
 shows a warning. Later, on a machine that can reach the TSA, run `rv-report timestamp <log folder>` (it
 re-verifies the chain, then appends `timestamp_obtained`). To use an internal or qualified TSA, pass `--tsa-url`
-(see [admissibility.md](admissibility.md#53-eidas--regulation-eu-9102014-as-amended-by-eu-20241183)). The network
+(see [admissibility.md](admissibility.md#53-eidas--regulation-eu-9102014-as-amended-by-eu-20241183)). The
+timestamp is eIDAS-qualified only if the TSA address is that of a qualified trust service provider (QTSP) on an EU
+trusted list; the default address (DigiCert) is not one (to be verified with counsel). The network
 restriction is not enforced by the OS; on a connected workstation, a Windows Firewall outbound rule for
 `rv-report.exe` / `rv-report-gui.exe` allowing only the TSA host enforces it.
 
@@ -254,7 +256,8 @@ cargo test --workspace --locked            # unit + integration tests (trust tes
 # Linux
 cargo build --release --locked -p rv-report-cli
 target/release/rv-report self-test && examples/sample/run.sh target/release/rv-report
-python3 tests/verify_chain.py examples/sample/out/logs/$(ls examples/sample/out/logs | tail -n 1)
+run=$(ls examples/sample/out/case/runs/rv-report | tail -n 1)
+python3 tests/verify_chain.py examples/sample/out/case/runs/rv-report/$run/logs
 # cross-profile: a case folder written by the Python profile must verify with this build
 python3 tests/golden/unpack.py tests/golden/case-by-python.zip.b64 /tmp/golden
 target/release/rv-report verify-case /tmp/golden/CASE-GOLDEN
@@ -274,11 +277,11 @@ Be precise about what can and cannot match bit for bit in this version (gap G22)
 | `rv-report.exe`, `rv-report-gui.exe` | **Not guaranteed**: paths are not remapped and the PE header carries link-time data. The compiler is the one pinned in `rust-toolchain.toml` (both workflows run `rustup toolchain install`, which reads that file; confirm with `environment.json` → `tool.rustc` of a release run) | Provenance attestation (step 3) binds the released binary to the workflow and commit; then compare behaviour (below) |
 | zip, installer | No (archive timestamps) | Attestation (step 3) |
 
-**Functional equivalence** — run the sample with the release binary and with your build, then compare the digests
-and findings of every item:
+**Functional equivalence** — assemble the sample case with the release binary and with your build (each on its own
+copy of `examples/sample/case`), then compare the digests and findings of every item:
 
 ```bash
-python - "<release-out>/reports/<RUN-ID>" "<your-out>/reports/<RUN-ID>" <<'EOF'
+python - "<release-copy>/runs/rv-report/<RUN-ID>/reports" "<your-copy>/runs/rv-report/<RUN-ID>/reports" <<'EOF'
 import glob, json, sys
 def load(run):
     out = {}
@@ -301,8 +304,8 @@ The same script compares this build with the Python profile of the tool (measure
 | Program (installer) | `%LOCALAPPDATA%\Programs\Rakvor\RV Report\` (`rv-report.exe`, `rv-report-gui.exe`, `docs\`, `examples\sample\evidence\`, `unins000.exe`) |
 | Program (portable) | the folder you extracted |
 | PATH entry (installer task) | user environment variable `Path` (`HKCU\Environment`) |
-| Run outputs | `--out` (default `.\rakvor-out` **relative to the current folder**): `logs\<RUN-ID>\`, `reports\<RUN-ID>\`. With `--case-dir`: `<CASE>\runs\rv-report\<RUN-ID>\`. The GUI uses its *Output folder* field (or the case folder) |
-| Case folder | wherever you create it with `--case-dir` (`case.json`, `case-log.jsonl`, `evidence\`, `runs\`) |
+| Run outputs | Always inside the case folder: `<CASE>\runs\rv-report\<RUN-ID>\` (`logs\`, `reports\`), CLI and GUI alike; `--out` is accepted and ignored |
+| Case folder | created by RV HashInv (`case.json`, `case-log.jsonl`, `evidence\`, `runs\`); RV Report only reads it and adds its own runs |
 | GUI settings | not persisted: each start uses the defaults; every change made before a run is recorded in that run's audit log (`ui_*`) |
 | Signing certificate | wherever you keep it; only its path, subject and SHA-256 fingerprint are logged, never the password |
 | Local data, caches, temporary files | none |

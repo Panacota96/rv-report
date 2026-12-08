@@ -71,7 +71,8 @@ app on a case folder, the log starts with `ui_case_dir_from_launcher`.
    timestamp (`timestamp: ok â€¦`).
 
    ```powershell
-   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" --mandate case\mandato.txt --no-timestamp
+   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" `
+       --mandate case\mandato.txt --no-timestamp
    ```
 
 4. Read the summary. On a copy of the sample case (`examples\sample\case`, written by the released Rakvor tools on
@@ -164,25 +165,27 @@ run is left out. Exit code 2 means a name that is not a Rakvor tool name (`rv-â€
    language is missing, and write your opinion and declaration in your own document.
 2. Put the certificate password in the environment variable `RV_SIGN_PASSWORD` (or the one named by
    `--sign-pass-env`). Without it, the terminal asks for the password; nothing is echoed and it is never logged.
-3. Assemble the final version, signed with your certificate (`.p12`/`.pfx`, RSA). Each assembly uses only the
-   options of its own command: give again the draft's `--examiner-id`, `--mandate` and `--jurisdiction` if it had
-   them (the command below is the sample's shortest form):
+3. Assemble the final version, signed with your certificate (`.p12`/`.pfx`, RSA). This is a fresh assembly of the
+   case, not a change to the draft: it uses only the options of its own command, so repeat the draft's options.
+   The command below repeats Task 1's `--lang`, `--actor`, `--examiner-id` and `--mandate` (add `--jurisdiction`
+   if your draft had it):
 
    ```powershell
-   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --final --sign-cert perito.p12 --no-timestamp
+   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" `
+       --mandate case\mandato.txt --final --sign-cert perito.p12 --no-timestamp
    ```
 
 4. Read the summary. With a synthetic test certificate (after Tasks 1 and 2 on the same copy):
 
    ```text
-   DONE  run 20261130T224400Z-5ea870
+   DONE  run 20261208T202150Z-424a6f
      case:      RV-REPORT-SAMPLE
-     report:    case\runs\rv-report\20261130T224400Z-5ea870\reports\expert-report.es.html (final)
+     report:    case\runs\rv-report\20261208T202150Z-424a6f\reports\expert-report.es.html (final)
      runs:      verified 4, excluded 0, skipped 3
-     quoted:    14 findings  items: 4  elapsed: 2.2 s
+     quoted:    14 findings  items: 4  elapsed: 3.2 s
      signals:   high 0, medium 0, low 1, info 3
      timestamp: off
-     logs:      case\runs\rv-report\20261130T224400Z-5ea870\logs
+     logs:      case\runs\rv-report\20261208T202150Z-424a6f\logs
    ```
 
 **What it writes:** a new run, as in Task 1, whose report says `(final)`; the audit log records

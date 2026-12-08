@@ -98,10 +98,13 @@ info). Code de sortie 0.
 
 Lisez le projet section par section (l'aperçu de la GUI montre le même texte). Vérifiez dans l'annexe les exécutions
 écartées, relancez les outils quand une langue manque, rédigez l'avis et la déclaration dans votre propre document ou
-sur le projet imprimé, puis :
+sur le projet imprimé, puis assemblez de nouveau. C'est un nouvel assemblage, pas une modification du projet :
+il n'utilise que les options de sa propre commande, donc répétez les options du projet (ici celles de 2.2) :
 
 ```powershell
-rv-report assemble --case-dir D:\cases\CASE-2026-014 --lang es --final --sign-cert C:\certs\ana-ruiz.p12
+rv-report assemble --case-dir D:\cases\CASE-2026-014 --lang es --actor "Ana Ruiz" `
+    --examiner-id "TP 12345" --mandate D:\cases\CASE-2026-014\mandato.txt `
+    --final --sign-cert C:\certs\ana-ruiz.p12
 ```
 
 `--final` change seulement le bandeau et est enregistré (`report_marked_final`) ; la signature vient de votre

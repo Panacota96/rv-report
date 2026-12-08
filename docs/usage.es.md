@@ -98,10 +98,14 @@ salida 0.
 
 Lea el borrador sección por sección (la vista previa de la GUI muestra el mismo texto). Compruebe en el anexo las
 ejecuciones excluidas, vuelva a ejecutar las herramientas cuando falte un idioma, escriba la opinión y la declaración en
-su propio documento o sobre el borrador impreso, y luego:
+su propio documento o sobre el borrador impreso, y luego vuelva a componer. Es una composición nueva, no un
+cambio del borrador: usa solo las opciones de su propio comando, así que repita las opciones del borrador
+(aquí las de 2.2):
 
 ```powershell
-rv-report assemble --case-dir D:\cases\CASE-2026-014 --lang es --final --sign-cert C:\certs\ana-ruiz.p12
+rv-report assemble --case-dir D:\cases\CASE-2026-014 --lang es --actor "Ana Ruiz" `
+    --examiner-id "TP 12345" --mandate D:\cases\CASE-2026-014\mandato.txt `
+    --final --sign-cert C:\certs\ana-ruiz.p12
 ```
 
 `--final` solo cambia el encabezado y queda registrado (`report_marked_final`); la firma viene de su certificado. Cada

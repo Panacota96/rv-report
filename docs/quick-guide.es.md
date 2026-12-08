@@ -76,7 +76,8 @@ RV Hub abre la aplicación sobre una carpeta de caso, el log empieza con `ui_cas
    sello de tiempo (`timestamp: ok …`).
 
    ```powershell
-   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" --mandate case\mandato.txt --no-timestamp
+   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" `
+       --mandate case\mandato.txt --no-timestamp
    ```
 
 4. Lea el resumen. Sobre una copia del caso de muestra (`examples\sample\case`, escrito por las herramientas Rakvor
@@ -173,25 +174,27 @@ salida 2 significa un nombre que no es un nombre de herramienta Rakvor (`rv-…`
    documento.
 2. Ponga la contraseña del certificado en la variable de entorno `RV_SIGN_PASSWORD` (o en la que nombra
    `--sign-pass-env`). Sin ella, el terminal pide la contraseña; no se muestra nada y nunca se registra.
-3. Componga la versión final, firmada con su certificado (`.p12`/`.pfx`, RSA). Cada composición usa solo las
-   opciones de su propio comando: vuelva a dar `--examiner-id`, `--mandate` y `--jurisdiction` si el borrador los
-   tenía (el comando de abajo es la forma más corta de la muestra):
+3. Componga la versión final, firmada con su certificado (`.p12`/`.pfx`, RSA). Es una composición nueva del caso,
+   no un cambio del borrador: usa solo las opciones de su propio comando, así que repita las opciones del borrador.
+   El comando de abajo repite `--lang`, `--actor`, `--examiner-id` y `--mandate` de la Tarea 1 (añada
+   `--jurisdiction` si su borrador lo tenía):
 
    ```powershell
-   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --final --sign-cert perito.p12 --no-timestamp
+   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" `
+       --mandate case\mandato.txt --final --sign-cert perito.p12 --no-timestamp
    ```
 
 4. Lea el resumen. Con un certificado de prueba sintético (tras las Tareas 1 y 2 sobre la misma copia):
 
    ```text
-   DONE  run 20261130T224400Z-5ea870
+   DONE  run 20261208T202150Z-424a6f
      case:      RV-REPORT-SAMPLE
-     report:    case\runs\rv-report\20261130T224400Z-5ea870\reports\expert-report.es.html (final)
+     report:    case\runs\rv-report\20261208T202150Z-424a6f\reports\expert-report.es.html (final)
      runs:      verified 4, excluded 0, skipped 3
-     quoted:    14 findings  items: 4  elapsed: 2.2 s
+     quoted:    14 findings  items: 4  elapsed: 3.2 s
      signals:   high 0, medium 0, low 1, info 3
      timestamp: off
-     logs:      case\runs\rv-report\20261130T224400Z-5ea870\logs
+     logs:      case\runs\rv-report\20261208T202150Z-424a6f\logs
    ```
 
 **Qué escribe:** una nueva ejecución, como en la Tarea 1, cuyo dictamen dice `(final)`; el log de auditoría registra

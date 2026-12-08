@@ -94,10 +94,13 @@ Spanish report (`TRANSLATION_UNAVAILABLE`, info). Exit code 0.
 
 Read the draft section by section (the GUI preview shows the same text). Check the annex for excluded runs, re-run
 tools where a language is missing, write the opinion and the declaration in your own document or on the printed
-draft, then:
+draft, then assemble again. This is a fresh assembly, not a change to the draft: it uses only the options of its
+own command, so repeat the draft's options (here those of 2.2):
 
 ```powershell
-rv-report assemble --case-dir D:\cases\CASE-2026-014 --lang es --final --sign-cert C:\certs\ana-ruiz.p12
+rv-report assemble --case-dir D:\cases\CASE-2026-014 --lang es --actor "Ana Ruiz" `
+    --examiner-id "TP 12345" --mandate D:\cases\CASE-2026-014\mandato.txt `
+    --final --sign-cert C:\certs\ana-ruiz.p12
 ```
 
 `--final` only changes the banner and is recorded (`report_marked_final`); the signature comes from your
@@ -331,7 +334,7 @@ the statistics reports, `hashes.csv`, `environment.json`), with every algorithm 
 for a file wins. A file edited, deleted or replaced after the run makes the run `BROKEN` (exit 3) and is named:
 
 ```text
-BROKEN  …udit.jsonl
+BROKEN  …\logs\audit.jsonl
   - output reports/expert-report.es.pdf: missing (recorded by audit entry #18): deleted or moved after the run
   - output reports/statistics.json: sha256 differs from audit entry #27 (recorded 60b3…, now bce5…): edited or replaced after the run
     outputs: 50 verified of 52 recorded (sha256), 1 missing, 1 changed

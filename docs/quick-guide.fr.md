@@ -76,7 +76,8 @@ RV Hub ouvre l'application sur un dossier d'affaire, le journal commence par `ui
    l'horodatage (`timestamp: ok …`).
 
    ```powershell
-   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" --mandate case\mandato.txt --no-timestamp
+   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" `
+       --mandate case\mandato.txt --no-timestamp
    ```
 
 4. Lisez le résumé. Sur une copie de l'affaire d'exemple (`examples\sample\case`, écrite par les outils Rakvor publiés
@@ -174,25 +175,27 @@ nom qui n'est pas un nom d'outil Rakvor (`rv-…`).
 2. Mettez le mot de passe du certificat dans la variable d'environnement `RV_SIGN_PASSWORD` (ou celle que nomme
    `--sign-pass-env`). Sans elle, le terminal demande le mot de passe ; rien n'est affiché et il n'est jamais
    journalisé.
-3. Assemblez la version finale, signée avec votre certificat (`.p12`/`.pfx`, RSA). Chaque assemblage n'utilise que
-   les options de sa propre commande : redonnez `--examiner-id`, `--mandate` et `--jurisdiction` si le projet les
-   avait (la commande ci-dessous est la forme la plus courte de l'exemple) :
+3. Assemblez la version finale, signée avec votre certificat (`.p12`/`.pfx`, RSA). C'est un nouvel assemblage de
+   l'affaire, pas une modification du projet : il n'utilise que les options de sa propre commande, donc répétez
+   les options du projet. La commande ci-dessous reprend `--lang`, `--actor`, `--examiner-id` et `--mandate` de la
+   tâche 1 (ajoutez `--jurisdiction` si votre projet l'avait) :
 
    ```powershell
-   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --final --sign-cert perito.p12 --no-timestamp
+   rv-report assemble --case-dir case --lang es --actor "Ana Ruiz" --examiner-id "TP 12345" `
+       --mandate case\mandato.txt --final --sign-cert perito.p12 --no-timestamp
    ```
 
 4. Lisez le résumé. Avec un certificat de test synthétique (après les tâches 1 et 2 sur la même copie) :
 
    ```text
-   DONE  run 20261130T224400Z-5ea870
+   DONE  run 20261208T202150Z-424a6f
      case:      RV-REPORT-SAMPLE
-     report:    case\runs\rv-report\20261130T224400Z-5ea870\reports\expert-report.es.html (final)
+     report:    case\runs\rv-report\20261208T202150Z-424a6f\reports\expert-report.es.html (final)
      runs:      verified 4, excluded 0, skipped 3
-     quoted:    14 findings  items: 4  elapsed: 2.2 s
+     quoted:    14 findings  items: 4  elapsed: 3.2 s
      signals:   high 0, medium 0, low 1, info 3
      timestamp: off
-     logs:      case\runs\rv-report\20261130T224400Z-5ea870\logs
+     logs:      case\runs\rv-report\20261208T202150Z-424a6f\logs
    ```
 
 **Ce qu'elle écrit :** une nouvelle exécution, comme dans la tâche 1, dont le rapport porte `(final)` ; le journal

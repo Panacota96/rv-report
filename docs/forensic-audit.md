@@ -35,8 +35,8 @@ Editing a value changes that entry's hash; deleting or re-ordering breaks `seq` 
 Verify with either implementation:
 
 ```bash
-rv-report verify-log rakvor-out/logs/<RUN-ID>          # exit 0 intact, 3 broken, truncated or an output changed
-python tests/verify_chain.py rakvor-out/logs/<RUN-ID>   # independent re-implementation (chain + hashes.csv + recorded outputs)
+rv-report verify-log <CASE>/runs/rv-report/<RUN-ID>/logs          # exit 0 intact, 3 broken, truncated or an output changed
+python tests/verify_chain.py <CASE>/runs/rv-report/<RUN-ID>/logs   # independent re-implementation (chain + hashes.csv + recorded outputs)
 ```
 
 > The chain proves the log is **internally consistent**. On its own it does not prove *when* it was written —
@@ -149,8 +149,8 @@ sequenceDiagram
 
 ## Signed PDF reports
 
-`--sign-cert examiner.p12` (GUI: *4. Trust → Certificate*) signs every PDF — statistics, technical, summary and
-custody — with **your own** certificate. The password comes from the environment variable named by
+`--sign-cert examiner.p12` (GUI: *3. Trust → Signing certificate*) signs every PDF — the expert report, statistics,
+technical, summary and custody — with **your own** certificate. The password comes from the environment variable named by
 `--sign-pass-env` (default `RV_SIGN_PASSWORD`) or an interactive prompt; it is never written to any log.
 The log records `signing_certificate_loaded` with the certificate subject and SHA-256 fingerprint; a wrong password
 stops the run (`run_failed`, exit 1) before any evidence is read. HTML and JSON reports are not signed: their

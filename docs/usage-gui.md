@@ -1,7 +1,8 @@
 # Using the desktop app (Windows 10/11)
 
 `rv-report-gui.exe` is the same core as the CLI with a window: choose a case folder, check the settings, preview
-every section, generate the report.
+every section, generate the report. What each button does and what it writes, task by task:
+[quick-guide.md](quick-guide.md).
 
 ![Main window with the sample case and the Results section of the preview](images/gui-main.png)
 

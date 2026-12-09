@@ -2,6 +2,8 @@
 
 # RV Report
 
+**English** · [Español](README.es.md) · [Français](README.fr.md)
+
 <!-- forge:description -->
 **Expert report assembler.** Builds one dictamen pericial or rapport d'expertise from all the tools that ran on a case, with method, limits and custody filled in from the audit logs.
 <!-- /forge:description -->
@@ -71,6 +73,8 @@ rv-report verify-case E:\CASE-014
 
 Try it on the sample: `sh examples/sample/run.sh target/release/rv-report` (or `run.ps1` on Windows).
 
+The six common tasks, step by step, and every button of the desktop app: [docs/quick-guide.md](docs/quick-guide.md).
+
 ## Outputs
 
 ```text
@@ -95,6 +99,7 @@ Try it on the sample: `sh examples/sample/run.sh target/release/rv-report` (or `
 
 | Page | For |
 | --- | --- |
+| [docs/quick-guide.md](docs/quick-guide.md) | The six common tasks (draft, choose the runs, final signed version, verify-log, verify-case, timestamp), every GUI button, exit codes |
 | [docs/usage.md](docs/usage.md) | From a case folder to a signed report; reading every section; troubleshooting |
 | [docs/reports.md](docs/reports.md) | The report per section and per jurisdiction, signals, schemas |
 | [docs/theory.md](docs/theory.md) | Plain-language part and expert part (verification, quoting, custody) |
@@ -108,6 +113,9 @@ Try it on the sample: `sh examples/sample/run.sh target/release/rv-report` (or `
 | [docs/development.md](docs/development.md) · [docs/release-process.md](docs/release-process.md) | Building, testing, releasing |
 | [docs/adr/](docs/adr/0002-scope.md) | Decisions: [0001 language](docs/adr/0001-language.md), [0002 scope and assumptions](docs/adr/0002-scope.md) |
 
+The README, the quick guide, the usage guide, the desktop-app guide and the installation guide also exist in Spanish
+(`.es.md`) and French (`.fr.md`); the English pages are the reference.
+
 ## Project layout
 
 ```text
@@ -119,6 +127,7 @@ rv-report/
 ├── i18n/          wording: en.json, es.json, fr.json
 ├── schemas/       JSON Schemas (expert-report, statistics, item reports, case, registry, describe)
 ├── examples/      sample case written by the released Rakvor tools + its synthetic evidence
+├── scripts/       docs checks (translations keep the shape of the English pages)
 ├── tests/         Python verifier, schema and PDF-signature validators, sample-case builder
 └── packaging/     Windows installer (Inno Setup)
 ```

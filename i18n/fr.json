@@ -303,7 +303,15 @@
     "runs": "exécutions",
     "run_excluded": "Exécution exclue (non vérifiée, non citée)",
     "case_dir_needed": "Choisissez d'abord un dossier d'affaire.",
-    "cert_missing": "Certificat de signature introuvable"
+    "cert_missing": "Certificat de signature introuvable",
+    "tsa_url": "URL de l'autorité d'horodatage",
+    "preview_sections": "Sections de l'aperçu",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3_256": "sha3-256",
+    "blake3": "blake3"
   },
   "expert": {
     "title_co": "Rapport d'expertise (dictamen pericial) — preuve numérique",
@@ -538,5 +546,270 @@
     "verification": "une exécution de vérification de RV Hub (aucun constat sur les éléments)",
     "tool_filter": "écartée par --include-tool / --exclude-tool",
     "superseded": "une chronologie plus ancienne : seule la dernière vérifiée est utilisée"
+  },
+  "help": {
+    "panel": {
+      "open": "Mode d'emploi",
+      "open_tip": "Aide de cet écran : à quoi il sert, les étapes, chaque champ (obligatoire ou facultatif) et ce qu'il écrit.",
+      "title": "Mode d'emploi",
+      "close": "Fermer",
+      "screens": "Écran :",
+      "purpose": "À quoi sert cet écran",
+      "steps": "Étapes",
+      "fields": "Champs et boutons",
+      "required_note": "Les champs marqués * sont obligatoires. Survolez un champ de la fenêtre pour voir ce qu'il signifie.",
+      "col_field": "Champ (tel qu'affiché)",
+      "col_meaning": "Ce qu'il signifie",
+      "col_required": "Obligatoire ?",
+      "col_input": "Quoi saisir",
+      "col_validation": "Invalide si",
+      "yes": "Obligatoire",
+      "no": "Facultatif",
+      "button": "Bouton",
+      "default": "par défaut : %{value}",
+      "outputs": "Ce qu'il écrit et affiche",
+      "read_only": "Les éléments de preuve ne sont jamais modifiés : les outils Rakvor les lisent seulement. Chaque résultat est un signal, pas un verdict : il dit ce qui a été observé, pas ce que cela prouve.",
+      "guide": "Guide complet (français)",
+      "guide_file": "quick-guide.fr.md",
+      "guide_open": "Ouvrir le guide",
+      "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
+      "escape": "La touche Échap ferme aussi ce panneau."
+    },
+    "main": {
+      "title": "RV Report",
+      "purpose": "Assemblez un rapport d'expertise à partir d'une affaire Rakvor existante. RV Report vérifie l'affaire et les exécutions admissibles avant de citer leurs constats comme signaux techniques. L'expert relit le rapport et assume ses conclusions.",
+      "steps": [
+        "Choisissez le dossier de l'affaire, puis vérifiez Structure, Langue des rapports et les renseignements sur l'expert.",
+        "Ajoutez éventuellement la mission et les filtres d'outils. Gardez un ou deux algorithmes d'empreinte sélectionnés et vérifiez les options d'horodatage et de signature.",
+        "Utilisez Aperçu pour examiner les sections, les exclusions et les lacunes. Gardez la version en projet jusqu'à ce qu'elle soit prête pour la validation de l'expert.",
+        "Cliquez sur Générer le rapport. Utilisez Ouvrir le rapport ou Ouvrir le dossier des journaux lorsque le résultat apparaît. Examinez les avertissements et les nombres de signaux."
+      ],
+      "outputs": [
+        "L'aperçu affiche les sections et les nombres sans écrire de fichiers. Son événement d'audit est inclus lors de la prochaine génération de rapport.",
+        "Dans le dossier de l'affaire, runs/rv-report/RUN-ID/logs/ contient audit.jsonl, audit.log, hashes.csv pour les fichiers lus et environment.json. Un horodatage réussi ajoute timestamp-SEQ.tsr et timestamp-SEQ.json. La génération ajoute aussi des événements à case-log.jsonl.",
+        "Dans la même exécution, reports/ contient expert-report.json, statistics.json et les fichiers expert-report.LANG et statistics.LANG en HTML et PDF pour chaque langue sélectionnée. Pour chaque élément enregistré, reports/items/ contient technical.json, summary.json et les fichiers techniques et de synthèse en HTML et PDF par langue.",
+        "La fenêtre affiche l'état de l'exécution et les nombres de signaux. Examinez les avertissements sur les exécutions écartées et les demandes d'horodatage.",
+        "La vérification réussie de la chaîne d'audit n'a trouvé aucune entrée modifiée, supprimée ou réordonnée. Un ancrage externe est nécessaire pour détecter une troncature ou une réécriture complète."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Change la langue de la fenêtre et de son aide. La langue des rapports se règle séparément.",
+          "input": "English, Español ou Français.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "case_dir": {
+          "meaning": "L'affaire existante à partir de laquelle assembler le rapport.",
+          "input": "Saisissez le chemin et quittez le champ, utilisez le sélecteur de dossiers ou déposez le dossier dans la fenêtre.",
+          "required": "yes",
+          "default": "Aucun, sauf indication au lancement",
+          "validation": "L'aperçu et la génération exigent un dossier contenant case.json qui passe la vérification."
+        },
+        "case_browse": {
+          "meaning": "Ouvre le sélecteur du dossier de l'affaire.",
+          "input": "Sélectionnez le dossier contenant case.json.",
+          "required": "button",
+          "default": "",
+          "validation": "Sous Windows uniquement."
+        },
+        "structure": {
+          "meaning": "Sélectionne la structure du rapport d'expertise. Les fiches de possession suivent la juridiction de l'affaire.",
+          "input": "Comme l'affaire (case.json), Colombie ou France.",
+          "required": "no",
+          "default": "Comme l'affaire (case.json)",
+          "validation": ""
+        },
+        "report_lang": {
+          "meaning": "Définit les langues des rapports. L'aperçu utilise la première langue de la sélection.",
+          "input": "English, Español, Français ou EN + ES + FR.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "examiner": {
+          "meaning": "Identifie l'expert dans le rapport et le journal d'audit.",
+          "input": "Saisissez un nom. Un champ vide reprend le nom d'utilisateur du système.",
+          "required": "no",
+          "default": "Nom d'utilisateur du système",
+          "validation": ""
+        },
+        "examiner_id": {
+          "meaning": "Ajoute l'identification de l'expert au rapport.",
+          "input": "Saisissez l'identifiant de l'expert.",
+          "required": "no",
+          "default": "Vide",
+          "validation": ""
+        },
+        "mandate": {
+          "meaning": "Cite la mission dans le rapport et inscrit son SHA-256 au journal d'audit.",
+          "input": "Saisissez le chemin d'un fichier texte UTF-8 ou utilisez le sélecteur de fichiers.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Le fichier doit être lisible, contenir du texte UTF-8 autre que des espaces blancs et respecter la limite de 65536 octets."
+        },
+        "mandate_browse": {
+          "meaning": "Ouvre le sélecteur du fichier de mission.",
+          "input": "Sélectionnez un fichier .txt.",
+          "required": "button",
+          "default": "",
+          "validation": "Sous Windows uniquement."
+        },
+        "include_tools": {
+          "meaning": "Limite l'assemblage aux exécutions de ces outils.",
+          "input": "Noms séparés par des virgules, par ex. rv-pdfauth, rv-imgauth.",
+          "required": "no",
+          "default": "Tous les outils admissibles à l'assemblage",
+          "validation": "Utilisez rv- suivi d'au moins une lettre ASCII minuscule, un chiffre ou un trait d'union."
+        },
+        "exclude_tools": {
+          "meaning": "Écarte ces outils même s'ils figurent dans Seulement ces outils.",
+          "input": "Noms séparés par des virgules, par ex. rv-pdfauth, rv-imgauth.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Utilisez rv- suivi d'au moins une lettre ASCII minuscule, un chiffre ou un trait d'union."
+        },
+        "hashes": {
+          "meaning": "Algorithmes pour le registre des empreintes et les empreintes des fichiers générés.",
+          "input": "Sélectionnez un ou deux algorithmes.",
+          "required": "yes",
+          "default": "sha256",
+          "validation": "Au moins un doit rester sélectionné. Un troisième choix est désactivé."
+        },
+        "md5": {
+          "meaning": "Inclut md5 dans la sélection des empreintes.",
+          "input": "Cochez ou décochez la case.",
+          "required": "no",
+          "default": "Désactivé",
+          "validation": "La seule case cochée et tout troisième choix sont bloqués."
+        },
+        "sha1": {
+          "meaning": "Inclut sha1 dans la sélection des empreintes.",
+          "input": "Cochez ou décochez la case.",
+          "required": "no",
+          "default": "Désactivé",
+          "validation": "La seule case cochée et tout troisième choix sont bloqués."
+        },
+        "sha256": {
+          "meaning": "Inclut sha256 dans la sélection des empreintes.",
+          "input": "Cochez ou décochez la case.",
+          "required": "no",
+          "default": "Activé",
+          "validation": "La seule case cochée et tout troisième choix sont bloqués."
+        },
+        "sha512": {
+          "meaning": "Inclut sha512 dans la sélection des empreintes.",
+          "input": "Cochez ou décochez la case.",
+          "required": "no",
+          "default": "Désactivé",
+          "validation": "La seule case cochée et tout troisième choix sont bloqués."
+        },
+        "sha3_256": {
+          "meaning": "Inclut sha3-256 dans la sélection des empreintes.",
+          "input": "Cochez ou décochez la case.",
+          "required": "no",
+          "default": "Désactivé",
+          "validation": "La seule case cochée et tout troisième choix sont bloqués."
+        },
+        "blake3": {
+          "meaning": "Inclut blake3 dans la sélection des empreintes.",
+          "input": "Cochez ou décochez la case.",
+          "required": "no",
+          "default": "Désactivé",
+          "validation": "La seule case cochée et tout troisième choix sont bloqués."
+        },
+        "final": {
+          "meaning": "Enregistre la validation de l'expert et marque le rapport comme final. La signature PDF utilise le certificat configuré.",
+          "input": "Cochez après avoir relu le projet.",
+          "required": "no",
+          "default": "Non coché (projet)",
+          "validation": ""
+        },
+        "tsa": {
+          "meaning": "Envoie l'empreinte de la tête de la chaîne d'audit de l'exécution à l'autorité configurée pour obtenir un horodatage RFC 3161.",
+          "input": "Cochez pour demander un horodatage à l'URL configurée.",
+          "required": "no",
+          "default": "Activé",
+          "validation": "Si la demande échoue, elle reste en attente et la génération continue."
+        },
+        "tsa_url": {
+          "meaning": "L'adresse pour la demande d'horodatage.",
+          "input": "Saisissez l'URL HTTP ou HTTPS de l'autorité d'horodatage.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com",
+          "validation": "Indisponible si Horodatage de confiance est désactivé. Une URL vide ou invalide fait échouer la demande, qui reste en attente."
+        },
+        "sign_cert": {
+          "meaning": "Signe les PDF générés avec le certificat et la clé privée sélectionnés.",
+          "input": "Saisissez le chemin d'un fichier PKCS#12 (.p12/.pfx) ou utilisez le sélecteur de fichiers.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Un fichier introuvable est refusé avant l'aperçu ou la génération. La génération échoue si le certificat ou la clé privée ne peut pas être chargé."
+        },
+        "cert_browse": {
+          "meaning": "Ouvre le sélecteur du certificat de signature.",
+          "input": "Sélectionnez un fichier .p12 ou .pfx.",
+          "required": "button",
+          "default": "",
+          "validation": "Sous Windows uniquement."
+        },
+        "sign_pass": {
+          "meaning": "Déverrouille le certificat de signature. Le mot de passe reste en mémoire et est omis des journaux.",
+          "input": "Saisissez le mot de passe PKCS#12. Laissez le champ vide si le mot de passe est vide.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "L'exécution échoue si le mot de passe ne permet pas de déverrouiller le fichier sélectionné."
+        },
+        "preview": {
+          "meaning": "Vérifie et assemble un aperçu à partir des exécutions admissibles sans écrire de fichiers ni ajouter d'entrées au journal de l'affaire.",
+          "input": "Cliquez.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible hors exécution avec une affaire vérifiée. Un clic déclenche une nouvelle vérification des réglages."
+        },
+        "preview_sections": {
+          "meaning": "Affiche une section selon la structure du rapport de l'aperçu et dans la première langue de rapport sélectionnée.",
+          "input": "Sélectionnez un titre de section dans la liste.",
+          "required": "no",
+          "default": "Première section",
+          "validation": "Disponible après un aperçu réussi."
+        },
+        "start": {
+          "meaning": "Lance une nouvelle génération de rapport dans le dossier de l'affaire.",
+          "input": "Cliquez.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible hors exécution avec une affaire vérifiée. Un clic déclenche une nouvelle vérification des réglages."
+        },
+        "cancel": {
+          "meaning": "Demande l'annulation. L'exécution vérifie la demande une fois après l'assemblage et écrit les fichiers de sortie même si l'annulation est enregistrée.",
+          "input": "Cliquez.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible pendant l'exécution. Une demande après la vérification peut arriver trop tard."
+        },
+        "open_report": {
+          "meaning": "Ouvre le rapport d'expertise HTML dans la langue des rapports (anglais pour EN + ES + FR).",
+          "input": "Cliquez.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible lorsqu'une exécution terminée ou annulée a produit un résultat."
+        },
+        "open_logs": {
+          "meaning": "Ouvre le dossier des journaux de l'exécution.",
+          "input": "Cliquez.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible lorsqu'une exécution terminée ou annulée a produit un résultat."
+        },
+        "warnings": {
+          "meaning": "Développe ou replie les avertissements et leur nombre.",
+          "input": "Cliquez sur l'en-tête. Il est initialement développé.",
+          "required": "button",
+          "default": "",
+          "validation": "Visible en présence d'avertissements."
+        }
+      }
+    }
   }
 }

@@ -65,6 +65,66 @@ escribe en el log de auditoría de la ejecución como una entrada `ui_*` cuando 
 El selector **Idioma de la interfaz** (arriba a la derecha) se registra como `ui_interface_language_changed`. Cuando
 RV Hub abre la aplicación sobre una carpeta de caso, el log empieza con `ui_case_dir_from_launcher`.
 
+## Ayuda en la aplicación
+
+En la barra superior, pulse **Cómo usar**. Pase el ratón sobre los controles del formulario para leer sus descripciones. Pulse **Cerrar** o presione Escape para cerrar el panel. **Abrir la guía** abre la copia instalada de esta guía cuando está disponible.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### RV Report
+
+Componga un dictamen pericial a partir de un caso Rakvor existente. RV Report verifica el caso y las ejecuciones aptas antes de citar sus hallazgos como señales técnicas. El perito revisa el dictamen y es responsable de sus conclusiones.
+
+1. Elija la carpeta del caso y revise Estructura, Idioma de los informes y los datos del perito.
+2. Si lo desea, añada el mandato y los filtros de herramientas. Mantenga uno o dos algoritmos de hash seleccionados y revise las opciones de sello de tiempo y firma.
+3. Use Vista previa para revisar las secciones, las exclusiones y las lagunas. Mantenga la versión como borrador hasta que esté lista para la aprobación del perito.
+4. Pulse Generar dictamen. Use Abrir dictamen o Abrir carpeta de logs cuando aparezca el resultado. Revise las advertencias y los recuentos de señales.
+
+| Campo (como se ve) | Qué significa | Obligatorio | Qué escribir | No es válido si |
+| --- | --- | --- | --- | --- |
+| **Idioma de la interfaz** | Cambia el idioma de la ventana y de su ayuda. El idioma de los informes se ajusta por separado. | Opcional (por defecto: English) | English, Español o Français. | - |
+| **1. Carpeta del caso** | El caso existente del que se compondrá el dictamen. | Obligatorio | Introduzca la ruta y salga del campo, use el selector de carpetas o suelte la carpeta en la ventana. | La vista previa y la generación requieren una carpeta con case.json que supere la verificación. |
+| **Examinar…** | Abre el selector de carpeta del caso. | Botón | Seleccione la carpeta que contiene case.json. | Solo en Windows. |
+| **Estructura** | Selecciona la estructura del dictamen. Los formatos de custodia siguen la jurisdicción del caso. | Opcional (por defecto: Según el caso (case.json)) | Según el caso (case.json), Colombia o Francia. | - |
+| **Idioma de los informes** | Define los idiomas de los informes. La vista previa usa el primer idioma de la selección. | Opcional (por defecto: English) | English, Español, Français o EN + ES + FR. | - |
+| **Perito** | Identifica al perito en el dictamen y en el log de auditoría. | Opcional (por defecto: Usuario del sistema) | Introduzca un nombre. Si se deja vacío, se usa el usuario del sistema. | - |
+| **Identificación del perito** | Añade la identificación del perito al dictamen. | Opcional (por defecto: Vacío) | Introduzca el identificador del perito. | - |
+| **Mandato / solicitud (archivo de texto)** | Cita el mandato en el dictamen y registra su SHA-256 en el log de auditoría. | Opcional (por defecto: Vacío) | Introduzca la ruta de un archivo de texto UTF-8 o use el selector de archivos. | El archivo debe ser texto UTF-8 legible, no estar en blanco y respetar el límite de tamaño (65536 bytes). |
+| **Examinar…** | Abre el selector de archivo del mandato. | Botón | Seleccione un archivo .txt. | Solo en Windows. |
+| **Solo estas herramientas** | Restringe la composición a las ejecuciones de estas herramientas. | Opcional (por defecto: Todas las herramientas aptas para la composición) | Nombres separados por comas, p. ej., rv-pdfauth, rv-imgauth. | Use rv- seguido de una o más letras ASCII minúsculas, cifras o guiones. |
+| **Excluir estas herramientas** | Omite estas herramientas aunque figuren en Solo estas herramientas. | Opcional (por defecto: Vacío) | Nombres separados por comas, p. ej., rv-pdfauth, rv-imgauth. | Use rv- seguido de una o más letras ASCII minúsculas, cifras o guiones. |
+| **Algoritmos de hash (1 o 2)** | Algoritmos para el registro de hashes y las huellas de las salidas generadas. | Obligatorio | Seleccione uno o dos algoritmos. | Debe quedar al menos uno seleccionado. Una tercera opción queda desactivada. |
+| **md5** | Incluye md5 en la selección de hashes. | Opcional (por defecto: Desactivado) | Marque o desmarque la casilla. | Se bloquean la única casilla marcada y cualquier tercera opción. |
+| **sha1** | Incluye sha1 en la selección de hashes. | Opcional (por defecto: Desactivado) | Marque o desmarque la casilla. | Se bloquean la única casilla marcada y cualquier tercera opción. |
+| **sha256** | Incluye sha256 en la selección de hashes. | Opcional (por defecto: Activado) | Marque o desmarque la casilla. | Se bloquean la única casilla marcada y cualquier tercera opción. |
+| **sha512** | Incluye sha512 en la selección de hashes. | Opcional (por defecto: Desactivado) | Marque o desmarque la casilla. | Se bloquean la única casilla marcada y cualquier tercera opción. |
+| **sha3-256** | Incluye sha3-256 en la selección de hashes. | Opcional (por defecto: Desactivado) | Marque o desmarque la casilla. | Se bloquean la única casilla marcada y cualquier tercera opción. |
+| **blake3** | Incluye blake3 en la selección de hashes. | Opcional (por defecto: Desactivado) | Marque o desmarque la casilla. | Se bloquean la única casilla marcada y cualquier tercera opción. |
+| **Versión final (aprobación del perito, auditada); sin marcar = borrador** | Registra la aprobación del perito y marca el dictamen como final. La firma de PDF usa el certificado configurado. | Opcional (por defecto: Sin marcar (borrador)) | Marque después de revisar el borrador. | - |
+| **Sello de tiempo confiable** | Envía el hash de la cabecera de la cadena de auditoría de la ejecución a la autoridad configurada para obtener un sello de tiempo RFC 3161. | Opcional (por defecto: Activado) | Marque para solicitar un sello de tiempo en la URL configurada. | Si la solicitud falla, queda pendiente y la generación continúa. |
+| **URL de la autoridad de sellado** | La dirección para la solicitud de sello de tiempo. | Opcional (por defecto: http://timestamp.digicert.com) | Introduzca la URL HTTP o HTTPS de la autoridad de sellado de tiempo. | No está disponible con Sello de tiempo confiable desactivado. Una URL vacía o no válida hace fallar la solicitud y esta queda pendiente. |
+| **Certificado de firma (.p12/.pfx)** | Firma los PDF generados con el certificado y la clave privada seleccionados. | Opcional (por defecto: Vacío) | Introduzca la ruta de un archivo PKCS#12 (.p12/.pfx) o use el selector de archivos. | Se rechaza un archivo inexistente antes de la vista previa o la generación. La generación falla si no se puede cargar el certificado o la clave privada. |
+| **Examinar…** | Abre el selector de certificado de firma. | Botón | Seleccione un archivo .p12 o .pfx. | Solo en Windows. |
+| **Contraseña del certificado** | Desbloquea el certificado de firma. La contraseña queda en memoria y se omite de los logs. | Opcional (por defecto: Vacío) | Introduzca la contraseña de PKCS#12. Deje el campo vacío si la contraseña está vacía. | La ejecución falla si la contraseña no permite abrir el archivo seleccionado. |
+| **Vista previa** | Verifica y compone una vista previa de las ejecuciones aptas sin escribir archivos ni añadir entradas al log del caso. | Botón | Pulse. | Disponible sin una ejecución en curso y con un caso verificado. Al pulsar se vuelven a comprobar los ajustes. |
+| **Secciones de la vista previa** | Muestra una sección con la estructura del dictamen de la vista previa y en el primer idioma de los informes seleccionado. | Opcional (por defecto: Primera sección) | Seleccione un título de sección en la lista. | Disponible después de una vista previa correcta. |
+| **Generar dictamen** | Inicia una nueva ejecución del dictamen dentro de la carpeta del caso. | Botón | Pulse. | Disponible sin una ejecución en curso y con un caso verificado. Al pulsar se vuelven a comprobar los ajustes. |
+| **Cancelar** | Solicita la cancelación. La ejecución comprueba la solicitud una vez tras componer el dictamen y escribe las salidas aunque registre la cancelación. | Botón | Pulse. | Disponible durante una ejecución. Una solicitud posterior a la comprobación puede llegar demasiado tarde. |
+| **Abrir dictamen** | Abre el HTML del dictamen en el idioma de los informes (inglés para EN + ES + FR). | Botón | Pulse. | Disponible cuando una ejecución terminada o cancelada tiene un resultado. |
+| **Abrir carpeta de logs** | Abre la carpeta de logs de la ejecución. | Botón | Pulse. | Disponible cuando una ejecución terminada o cancelada tiene un resultado. |
+| **Advertencias** | Despliega o contrae las advertencias y su recuento. | Botón | Pulse el encabezado. Al principio está desplegado. | Visible cuando hay advertencias. |
+
+Qué escribe y muestra:
+
+- La vista previa muestra secciones y recuentos sin escribir archivos. Su evento de auditoría se incluye la próxima vez que genere un dictamen.
+- En la carpeta del caso, runs/rv-report/RUN-ID/logs/ contiene audit.jsonl, audit.log, hashes.csv de los archivos leídos y environment.json. Un sello de tiempo obtenido añade timestamp-SEQ.tsr y timestamp-SEQ.json. La generación también añade eventos a case-log.jsonl.
+- En la misma ejecución, reports/ contiene expert-report.json, statistics.json y archivos expert-report.LANG y statistics.LANG en HTML y PDF para cada idioma seleccionado. Cada elemento registrado tiene technical.json, summary.json y archivos técnicos y de resumen en HTML y PDF por idioma en reports/items/.
+- La ventana muestra el estado de la ejecución y los recuentos de señales. Revise las advertencias sobre ejecuciones excluidas y solicitudes de sello de tiempo.
+- Una verificación correcta de la cadena de auditoría no encontró entradas editadas, borradas ni reordenadas. Para detectar un truncamiento o una reescritura completa se necesita un anclaje externo.
+
+La evidencia nunca se modifica: las herramientas Rakvor solo la leen. Cada resultado es una señal, no un veredicto: dice lo que se observó, no lo que prueba.
+<!-- help:end -->
+
 ## Tarea 1: Componer el borrador del dictamen de un caso
 
 1. Compruebe la compilación una vez en este PC: `rv-report self-test` debe imprimir `PASS` para cada algoritmo

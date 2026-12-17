@@ -1,0 +1,40 @@
+//! Help for the report form, in the order its controls are drawn.
+
+use crate::help::{Screen, field};
+
+pub const SCREENS: &[Screen] = &[Screen {
+    id: "main",
+    fields: &[
+        field("ui_lang", "ui_lang"),
+        field("case_dir", "case_section"),
+        field("case_browse", "browse"),
+        field("structure", "structure"),
+        field("report_lang", "report_lang"),
+        field("examiner", "examiner"),
+        field("examiner_id", "examiner_id"),
+        field("mandate", "mandate"),
+        field("mandate_browse", "browse"),
+        field("include_tools", "include_tools"),
+        field("exclude_tools", "exclude_tools"),
+        field("hashes", "hashes"),
+        field("md5", "md5"),
+        field("sha1", "sha1"),
+        field("sha256", "sha256"),
+        field("sha512", "sha512"),
+        field("sha3_256", "sha3_256"),
+        field("blake3", "blake3"),
+        field("final", "final_help"),
+        field("tsa", "tsa"),
+        field("tsa_url", "tsa_url"),
+        field("sign_cert", "sign_cert"),
+        field("cert_browse", "browse"),
+        field("sign_pass", "sign_pass"),
+        field("preview", "preview"),
+        field("preview_sections", "preview_sections"),
+        field("start", "start"),
+        field("cancel", "cancel"),
+        field("open_report", "open_report"),
+        field("open_logs", "open_logs"),
+        field("warnings", "warnings"),
+    ],
+}];

@@ -1,6 +1,8 @@
 //! The window. Drawing only: rules live in `state.rs`, work lives in the core (on a worker thread).
 //! Rakvor dark theme; interface language EN/ES/FR switchable at any time (texts from i18n "ui").
 
+use crate::help::Help;
+use crate::help_fields::SCREENS;
 use crate::state::{GuiState, LANG_CHOICES, Phase};
 use eframe::egui;
 use rv_report_core::{Event, HashAlgo, RunSummary, TOOL_VERSION};
@@ -27,6 +29,7 @@ enum Msg {
 
 pub struct ReportApp {
     pub state: GuiState,
+    help: Help,
     rx: Option<Receiver<Msg>>,
     cancel: Arc<AtomicBool>,
     started: Option<Instant>,
@@ -68,6 +71,7 @@ impl ReportApp {
         let examiner_entry = state.actor.clone();
         ReportApp {
             state,
+            help: Help::new(|lang| rv_report_core::i18n::catalog(lang).root(), SCREENS),
             rx: None,
             cancel: Arc::new(AtomicBool::new(false)),
             started: None,
@@ -80,6 +84,14 @@ impl ReportApp {
             examiner_entry,
             examiner_id_entry: String::new(),
         }
+    }
+
+    pub fn help(&self) -> &Help {
+        &self.help
+    }
+
+    pub fn help_mut(&mut self) -> &mut Help {
+        &mut self.help
     }
 
     /// Starts from the executable's arguments: `--case-dir DIR` (RV Hub), or a folder passed (or dropped on the
@@ -231,13 +243,14 @@ impl ReportApp {
                 ui.label(egui::RichText::new(desc).color(CYAN).size(10.0));
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                self.help.how_to_use(ui, "main");
                 let current = UI_LANGS
                     .iter()
                     .find(|(k, _)| *k == self.state.ui_lang)
                     .map(|(_, v)| *v)
                     .unwrap_or("English");
                 let mut chosen = None;
-                egui::ComboBox::from_id_salt("ui-lang")
+                let lang = egui::ComboBox::from_id_salt("ui-lang")
                     .selected_text(current)
                     .show_ui(ui, |ui| {
                         for (k, v) in UI_LANGS {
@@ -246,10 +259,12 @@ impl ReportApp {
                             }
                         }
                     });
+                self.help.field_tip(lang.response, "main", "ui_lang");
                 if let Some(k) = chosen {
                     self.state.set_ui_lang(k);
+                    self.help.set_lang(k);
                 }
-                ui.label(self.state.tr("ui_lang"));
+                ui.label(self.help.field_label("main", "ui_lang"));
                 ui.weak(format!("v{}", TOOL_VERSION));
             });
         });
@@ -275,7 +290,7 @@ impl ReportApp {
     }
 
     fn case_section(&mut self, ui: &mut egui::Ui, enabled: bool) {
-        Self::section_title(ui, self.state.tr("case_section"));
+        Self::section_title(ui, self.help.field_label("main", "case_dir"));
         ui.label(self.state.tr("case_help"));
         ui.add_enabled_ui(enabled, |ui| {
             ui.horizontal(|ui| {
@@ -284,15 +299,19 @@ impl ReportApp {
                         .hint_text(self.state.tr("case_dir_hint"))
                         .desired_width(460.0),
                 );
+                let r = self.help.field_tip(r, "main", "case_dir");
                 if r.lost_focus() {
                     self.state.set_case_dir(&self.case_entry.clone());
                 }
                 #[cfg(windows)]
-                if ui.button(self.state.tr("browse")).clicked()
-                    && let Some(d) = rfd::FileDialog::new().pick_folder()
                 {
-                    self.case_entry = d.display().to_string();
-                    self.state.set_case_dir(&self.case_entry.clone());
+                    let browse = ui.button(self.state.tr("browse"));
+                    if self.help.field_tip(browse, "main", "case_browse").clicked()
+                        && let Some(d) = rfd::FileDialog::new().pick_folder()
+                    {
+                        self.case_entry = d.display().to_string();
+                        self.state.set_case_dir(&self.case_entry.clone());
+                    }
                 }
             });
         });
@@ -339,14 +358,14 @@ impl ReportApp {
                 .num_columns(2)
                 .spacing([12.0, 6.0])
                 .show(ui, |ui| {
-                    ui.label(self.state.tr("structure"));
+                    ui.label(self.help.field_label("main", "structure"));
                     let label = |j: &str| match j {
                         "co" => self.state.tr("jur_co"),
                         "fr" => self.state.tr("jur_fr"),
                         _ => self.state.tr("jur_case"),
                     };
                     let mut chosen = None;
-                    egui::ComboBox::from_id_salt("jur")
+                    let structure = egui::ComboBox::from_id_salt("jur")
                         .selected_text(label(&self.state.jurisdiction))
                         .show_ui(ui, |ui| {
                             for j in ["", "co", "fr"] {
@@ -358,13 +377,14 @@ impl ReportApp {
                                 }
                             }
                         });
+                    self.help.field_tip(structure.response, "main", "structure");
                     if let Some(j) = chosen {
                         self.state.set_jurisdiction(j);
                     }
                     ui.end_row();
-                    ui.label(self.state.tr("report_lang"));
+                    ui.label(self.help.field_label("main", "report_lang"));
                     let mut lang = None;
-                    egui::ComboBox::from_id_salt("lang")
+                    let report_lang = egui::ComboBox::from_id_salt("lang")
                         .selected_text(
                             LANG_CHOICES
                                 .iter()
@@ -379,21 +399,25 @@ impl ReportApp {
                                 }
                             }
                         });
+                    self.help
+                        .field_tip(report_lang.response, "main", "report_lang");
                     if let Some(l) = lang {
                         self.state.set_lang(l);
                     }
                     ui.end_row();
-                    ui.label(self.state.tr("examiner"));
+                    ui.label(self.help.field_label("main", "examiner"));
                     let a = ui.add(
                         egui::TextEdit::singleline(&mut self.examiner_entry).desired_width(260.0),
                     );
+                    let a = self.help.field_tip(a, "main", "examiner");
                     ui.end_row();
-                    ui.label(self.state.tr("examiner_id"));
+                    ui.label(self.help.field_label("main", "examiner_id"));
                     let b = ui.add(
                         egui::TextEdit::singleline(&mut self.examiner_id_entry)
                             .hint_text(self.state.tr("optional"))
                             .desired_width(260.0),
                     );
+                    let b = self.help.field_tip(b, "main", "examiner_id");
                     if a.lost_focus() || b.lost_focus() {
                         self.state.set_examiner(
                             &self.examiner_entry.clone(),
@@ -401,23 +425,30 @@ impl ReportApp {
                         );
                     }
                     ui.end_row();
-                    ui.label(self.state.tr("mandate"));
+                    ui.label(self.help.field_label("main", "mandate"));
                     ui.horizontal(|ui| {
                         let r = ui.add(
                             egui::TextEdit::singleline(&mut self.mandate_entry)
                                 .hint_text(self.state.tr("mandate_hint"))
                                 .desired_width(320.0),
                         );
+                        let r = self.help.field_tip(r, "main", "mandate");
                         // Only the Windows build has the file dialog; elsewhere `pick` stays None.
                         #[cfg_attr(not(windows), allow(unused_mut))]
                         let mut pick: Option<String> = None;
                         #[cfg(windows)]
-                        if ui.button(self.state.tr("browse")).clicked()
-                            && let Some(f) = rfd::FileDialog::new()
-                                .add_filter("Text", &["txt"])
-                                .pick_file()
                         {
-                            pick = Some(f.display().to_string());
+                            let browse = ui.button(self.state.tr("browse"));
+                            if self
+                                .help
+                                .field_tip(browse, "main", "mandate_browse")
+                                .clicked()
+                                && let Some(f) = rfd::FileDialog::new()
+                                    .add_filter("Text", &["txt"])
+                                    .pick_file()
+                            {
+                                pick = Some(f.display().to_string());
+                            }
                         }
                         if let Some(p) = pick {
                             self.mandate_entry = p;
@@ -431,17 +462,19 @@ impl ReportApp {
                         }
                     });
                     ui.end_row();
-                    ui.label(self.state.tr("include_tools"));
+                    ui.label(self.help.field_label("main", "include_tools"));
                     let i = ui.add(
                         egui::TextEdit::singleline(&mut self.include_entry)
                             .hint_text("rv-pdfauth, rv-imgauth")
                             .desired_width(320.0),
                     );
+                    let i = self.help.field_tip(i, "main", "include_tools");
                     ui.end_row();
-                    ui.label(self.state.tr("exclude_tools"));
+                    ui.label(self.help.field_label("main", "exclude_tools"));
                     let x = ui.add(
                         egui::TextEdit::singleline(&mut self.exclude_entry).desired_width(320.0),
                     );
+                    let x = self.help.field_tip(x, "main", "exclude_tools");
                     if (i.lost_focus() || x.lost_focus())
                         && let Err(e) = self.state.set_tool_filters(
                             &self.include_entry.clone(),
@@ -451,14 +484,33 @@ impl ReportApp {
                         self.notice = Some(e);
                     }
                     ui.end_row();
-                    ui.label(self.state.tr("hashes"));
+                    let hashes = ui.label(self.help.field_label("main", "hashes"));
+                    self.help.field_tip(hashes, "main", "hashes");
                     ui.horizontal(|ui| {
                         for a in HashAlgo::ALL {
                             let mut on = self.state.selected.contains(&a);
-                            let r = ui.add_enabled(
-                                self.state.can_toggle(a),
-                                egui::Checkbox::new(&mut on, a.name()),
-                            );
+                            let mut tick = |_: &str| {
+                                ui.add_enabled(
+                                    self.state.can_toggle(a),
+                                    egui::Checkbox::new(&mut on, a.name()),
+                                )
+                            };
+                            let r = match a {
+                                HashAlgo::Md5 => self.help.field_tip(tick("md5"), "main", "md5"),
+                                HashAlgo::Sha1 => self.help.field_tip(tick("sha1"), "main", "sha1"),
+                                HashAlgo::Sha256 => {
+                                    self.help.field_tip(tick("sha256"), "main", "sha256")
+                                }
+                                HashAlgo::Sha512 => {
+                                    self.help.field_tip(tick("sha512"), "main", "sha512")
+                                }
+                                HashAlgo::Sha3_256 => {
+                                    self.help.field_tip(tick("sha3_256"), "main", "sha3_256")
+                                }
+                                HashAlgo::Blake3 => {
+                                    self.help.field_tip(tick("blake3"), "main", "blake3")
+                                }
+                            };
                             if r.changed()
                                 && let Err(e) = self.state.toggle_algo(a)
                             {
@@ -469,7 +521,8 @@ impl ReportApp {
                     ui.end_row();
                     ui.label(self.state.tr("final"));
                     let mut fin = self.state.final_report;
-                    if ui.checkbox(&mut fin, self.state.tr("final_help")).changed() {
+                    let final_report = ui.checkbox(&mut fin, self.state.tr("final_help"));
+                    if self.help.field_tip(final_report, "main", "final").changed() {
                         self.state.set_final(fin);
                     }
                     ui.end_row();
@@ -479,55 +532,57 @@ impl ReportApp {
 
     fn trust_section(&mut self, ui: &mut egui::Ui, enabled: bool) {
         Self::section_title(ui, self.state.tr("trust"));
-        let (l_tsa, l_cert, l_pass) = (
-            self.state.tr("tsa"),
-            self.state.tr("sign_cert"),
-            self.state.tr("sign_pass"),
-        );
         ui.add_enabled_ui(enabled, |ui| {
             egui::Grid::new("trust-grid")
                 .num_columns(2)
                 .spacing([12.0, 6.0])
                 .show(ui, |ui| {
-                    ui.label(l_tsa);
-                    ui.horizontal(|ui| {
-                        let mut on = self.state.timestamp;
-                        let mut url = self.state.tsa_url.clone();
-                        let c = ui.checkbox(&mut on, "");
-                        let t = ui.add_enabled(
-                            on,
-                            egui::TextEdit::singleline(&mut url).desired_width(280.0),
-                        );
-                        if c.changed() || t.lost_focus() {
-                            self.state.set_timestamp(on, &url);
-                        } else {
-                            self.state.tsa_url = url;
-                        }
-                    });
+                    ui.label(self.state.tr("tsa"));
+                    let mut on = self.state.timestamp;
+                    let mut url = self.state.tsa_url.clone();
+                    let c = ui.checkbox(&mut on, "");
+                    let c = self.help.field_tip(c, "main", "tsa");
                     ui.end_row();
-                    ui.label(l_cert);
+                    ui.label(self.help.field_label("main", "tsa_url"));
+                    let t = ui.add_enabled(
+                        on,
+                        egui::TextEdit::singleline(&mut url).desired_width(280.0),
+                    );
+                    let t = self.help.field_tip(t, "main", "tsa_url");
+                    if c.changed() || t.lost_focus() {
+                        self.state.set_timestamp(on, &url);
+                    } else {
+                        self.state.tsa_url = url;
+                    }
+                    ui.end_row();
+                    ui.label(self.help.field_label("main", "sign_cert"));
                     ui.horizontal(|ui| {
                         let mut path = self.state.sign_cert.clone();
                         let r = ui.add(egui::TextEdit::singleline(&mut path).desired_width(280.0));
+                        let r = self.help.field_tip(r, "main", "sign_cert");
                         if r.lost_focus() || r.changed() {
                             self.state.set_sign_cert(&path);
                         }
                         #[cfg(windows)]
-                        if ui.button(self.state.tr("browse")).clicked()
-                            && let Some(f) = rfd::FileDialog::new()
-                                .add_filter("PKCS#12", &["p12", "pfx"])
-                                .pick_file()
                         {
-                            self.state.set_sign_cert(&f.display().to_string());
+                            let browse = ui.button(self.state.tr("browse"));
+                            if self.help.field_tip(browse, "main", "cert_browse").clicked()
+                                && let Some(f) = rfd::FileDialog::new()
+                                    .add_filter("PKCS#12", &["p12", "pfx"])
+                                    .pick_file()
+                            {
+                                self.state.set_sign_cert(&f.display().to_string());
+                            }
                         }
                     });
                     ui.end_row();
-                    ui.label(l_pass);
-                    ui.add(
+                    ui.label(self.help.field_label("main", "sign_pass"));
+                    let pass = ui.add(
                         egui::TextEdit::singleline(&mut self.state.sign_password)
                             .password(true)
                             .desired_width(280.0),
                     );
+                    self.help.field_tip(pass, "main", "sign_pass");
                     ui.end_row();
                 });
         });
@@ -536,13 +591,11 @@ impl ReportApp {
     fn preview_section(&mut self, ui: &mut egui::Ui, enabled: bool) {
         Self::section_title(ui, self.state.tr("preview_section"));
         ui.horizontal(|ui| {
-            if ui
-                .add_enabled(
-                    enabled && self.state.can_start(),
-                    egui::Button::new(self.state.tr("preview")),
-                )
-                .clicked()
-            {
+            let preview = ui.add_enabled(
+                enabled && self.state.can_start(),
+                egui::Button::new(self.state.tr("preview")),
+            );
+            if self.help.field_tip(preview, "main", "preview").clicked() {
                 self.state.build_preview();
             }
             ui.weak(self.state.tr("preview_help"));
@@ -574,9 +627,12 @@ impl ReportApp {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
                 ui.set_width(250.0);
+                ui.weak(self.help.field_label("main", "preview_sections"));
                 for (i, s) in secs.iter().enumerate() {
-                    if ui
-                        .selectable_label(self.state.selected_section == i, &s.title)
+                    let section = ui.selectable_label(self.state.selected_section == i, &s.title);
+                    if self
+                        .help
+                        .field_tip(section, "main", "preview_sections")
                         .clicked()
                     {
                         self.state.selected_section = i;
@@ -603,7 +659,8 @@ impl ReportApp {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             if self.state.is_running() {
-                if ui.button(self.state.tr("cancel")).clicked() {
+                let cancel = ui.button(self.state.tr("cancel"));
+                if self.help.field_tip(cancel, "main", "cancel").clicked() {
                     self.cancel.store(true, Ordering::SeqCst);
                     self.notice = Some(self.state.tr("cancelling"));
                 }
@@ -614,7 +671,8 @@ impl ReportApp {
                         .color(egui::Color32::WHITE),
                 )
                 .fill(BLUE);
-                if ui.add_enabled(self.state.can_start(), start).clicked() {
+                let start = ui.add_enabled(self.state.can_start(), start);
+                if self.help.field_tip(start, "main", "start").clicked() {
                     let ctx = ui.ctx().clone();
                     self.start(&ctx);
                 }
@@ -666,10 +724,12 @@ impl ReportApp {
                         o.info
                     ));
                     ui.horizontal(|ui| {
-                        if ui.button(self.state.tr("open_report")).clicked() {
+                        let report = ui.button(self.state.tr("open_report"));
+                        if self.help.field_tip(report, "main", "open_report").clicked() {
                             open_path(&o.report);
                         }
-                        if ui.button(self.state.tr("open_logs")).clicked() {
+                        let logs = ui.button(self.state.tr("open_logs"));
+                        if self.help.field_tip(logs, "main", "open_logs").clicked() {
                             open_path(&o.log_dir);
                         }
                     });
@@ -678,9 +738,9 @@ impl ReportApp {
             _ => {}
         }
         if !self.state.warnings.is_empty() {
-            egui::CollapsingHeader::new(format!(
+            let warnings = egui::CollapsingHeader::new(format!(
                 "{} ({})",
-                self.state.tr("warnings"),
+                self.help.field_label("main", "warnings"),
                 self.state.warnings.len()
             ))
             .default_open(true)
@@ -689,6 +749,8 @@ impl ReportApp {
                     ui.label(w);
                 }
             });
+            self.help
+                .field_tip(warnings.header_response, "main", "warnings");
         }
     }
 }
@@ -708,8 +770,10 @@ fn open_path(p: &Path) {
     let _ = std::process::Command::new("xdg-open").arg(p).spawn();
 }
 
-impl eframe::App for ReportApp {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+impl ReportApp {
+    /// Draws a frame for eframe, headless tests, and screenshots.
+    pub fn draw(&mut self, ui: &mut egui::Ui) {
+        self.help.set_lang(&self.state.ui_lang);
         if !self.themed {
             apply_theme(ui.ctx());
             self.themed = true;
@@ -729,6 +793,16 @@ impl eframe::App for ReportApp {
                 self.run_section(ui);
             });
         });
+        self.help.show(ui.ctx());
+        for (action, details) in self.help.take_events() {
+            self.state.note(&action, details);
+        }
+    }
+}
+
+impl eframe::App for ReportApp {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.draw(ui);
     }
 }
 

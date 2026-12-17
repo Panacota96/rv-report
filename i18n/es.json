@@ -303,7 +303,15 @@
     "runs": "ejecuciones",
     "run_excluded": "Ejecución excluida (no verificada, no citada)",
     "case_dir_needed": "Elija primero una carpeta de caso.",
-    "cert_missing": "Certificado de firma no encontrado"
+    "cert_missing": "Certificado de firma no encontrado",
+    "tsa_url": "URL de la autoridad de sellado",
+    "preview_sections": "Secciones de la vista previa",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3_256": "sha3-256",
+    "blake3": "blake3"
   },
   "expert": {
     "title_co": "Dictamen pericial — evidencia digital",
@@ -538,5 +546,270 @@
     "verification": "una ejecución de verificación de RV Hub (sin hallazgos sobre la evidencia)",
     "tool_filter": "excluida por --include-tool / --exclude-tool",
     "superseded": "una línea de tiempo anterior: solo se usa la última verificada"
+  },
+  "help": {
+    "panel": {
+      "open": "Cómo usar",
+      "open_tip": "Ayuda de esta pantalla: para qué sirve, los pasos, cada campo (obligatorio u opcional) y lo que escribe.",
+      "title": "Cómo usar",
+      "close": "Cerrar",
+      "screens": "Pantalla:",
+      "purpose": "Para qué sirve esta pantalla",
+      "steps": "Pasos",
+      "fields": "Campos y botones",
+      "required_note": "Los campos marcados con * son obligatorios. Pase el ratón sobre un campo de la ventana para ver qué significa.",
+      "col_field": "Campo (como se ve)",
+      "col_meaning": "Qué significa",
+      "col_required": "Obligatorio",
+      "col_input": "Qué escribir",
+      "col_validation": "No es válido si",
+      "yes": "Obligatorio",
+      "no": "Opcional",
+      "button": "Botón",
+      "default": "por defecto: %{value}",
+      "outputs": "Qué escribe y muestra",
+      "read_only": "La evidencia nunca se modifica: las herramientas Rakvor solo la leen. Cada resultado es una señal, no un veredicto: dice lo que se observó, no lo que prueba.",
+      "guide": "Guía completa (español)",
+      "guide_file": "quick-guide.es.md",
+      "guide_open": "Abrir la guía",
+      "guide_missing": "No se encuentra junto a este programa (copia portátil o compilación de desarrollo): vea docs/quick-guide.es.md en el zip de la versión o en el repositorio.",
+      "escape": "La tecla Escape también cierra este panel."
+    },
+    "main": {
+      "title": "RV Report",
+      "purpose": "Componga un dictamen pericial a partir de un caso Rakvor existente. RV Report verifica el caso y las ejecuciones aptas antes de citar sus hallazgos como señales técnicas. El perito revisa el dictamen y es responsable de sus conclusiones.",
+      "steps": [
+        "Elija la carpeta del caso y revise Estructura, Idioma de los informes y los datos del perito.",
+        "Si lo desea, añada el mandato y los filtros de herramientas. Mantenga uno o dos algoritmos de hash seleccionados y revise las opciones de sello de tiempo y firma.",
+        "Use Vista previa para revisar las secciones, las exclusiones y las lagunas. Mantenga la versión como borrador hasta que esté lista para la aprobación del perito.",
+        "Pulse Generar dictamen. Use Abrir dictamen o Abrir carpeta de logs cuando aparezca el resultado. Revise las advertencias y los recuentos de señales."
+      ],
+      "outputs": [
+        "La vista previa muestra secciones y recuentos sin escribir archivos. Su evento de auditoría se incluye la próxima vez que genere un dictamen.",
+        "En la carpeta del caso, runs/rv-report/RUN-ID/logs/ contiene audit.jsonl, audit.log, hashes.csv de los archivos leídos y environment.json. Un sello de tiempo obtenido añade timestamp-SEQ.tsr y timestamp-SEQ.json. La generación también añade eventos a case-log.jsonl.",
+        "En la misma ejecución, reports/ contiene expert-report.json, statistics.json y archivos expert-report.LANG y statistics.LANG en HTML y PDF para cada idioma seleccionado. Cada elemento registrado tiene technical.json, summary.json y archivos técnicos y de resumen en HTML y PDF por idioma en reports/items/.",
+        "La ventana muestra el estado de la ejecución y los recuentos de señales. Revise las advertencias sobre ejecuciones excluidas y solicitudes de sello de tiempo.",
+        "Una verificación correcta de la cadena de auditoría no encontró entradas editadas, borradas ni reordenadas. Para detectar un truncamiento o una reescritura completa se necesita un anclaje externo."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Cambia el idioma de la ventana y de su ayuda. El idioma de los informes se ajusta por separado.",
+          "input": "English, Español o Français.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "case_dir": {
+          "meaning": "El caso existente del que se compondrá el dictamen.",
+          "input": "Introduzca la ruta y salga del campo, use el selector de carpetas o suelte la carpeta en la ventana.",
+          "required": "yes",
+          "default": "Ninguno, salvo si se indica al iniciar",
+          "validation": "La vista previa y la generación requieren una carpeta con case.json que supere la verificación."
+        },
+        "case_browse": {
+          "meaning": "Abre el selector de carpeta del caso.",
+          "input": "Seleccione la carpeta que contiene case.json.",
+          "required": "button",
+          "default": "",
+          "validation": "Solo en Windows."
+        },
+        "structure": {
+          "meaning": "Selecciona la estructura del dictamen. Los formatos de custodia siguen la jurisdicción del caso.",
+          "input": "Según el caso (case.json), Colombia o Francia.",
+          "required": "no",
+          "default": "Según el caso (case.json)",
+          "validation": ""
+        },
+        "report_lang": {
+          "meaning": "Define los idiomas de los informes. La vista previa usa el primer idioma de la selección.",
+          "input": "English, Español, Français o EN + ES + FR.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "examiner": {
+          "meaning": "Identifica al perito en el dictamen y en el log de auditoría.",
+          "input": "Introduzca un nombre. Si se deja vacío, se usa el usuario del sistema.",
+          "required": "no",
+          "default": "Usuario del sistema",
+          "validation": ""
+        },
+        "examiner_id": {
+          "meaning": "Añade la identificación del perito al dictamen.",
+          "input": "Introduzca el identificador del perito.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": ""
+        },
+        "mandate": {
+          "meaning": "Cita el mandato en el dictamen y registra su SHA-256 en el log de auditoría.",
+          "input": "Introduzca la ruta de un archivo de texto UTF-8 o use el selector de archivos.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "El archivo debe ser texto UTF-8 legible, no estar en blanco y respetar el límite de tamaño (65536 bytes)."
+        },
+        "mandate_browse": {
+          "meaning": "Abre el selector de archivo del mandato.",
+          "input": "Seleccione un archivo .txt.",
+          "required": "button",
+          "default": "",
+          "validation": "Solo en Windows."
+        },
+        "include_tools": {
+          "meaning": "Restringe la composición a las ejecuciones de estas herramientas.",
+          "input": "Nombres separados por comas, p. ej., rv-pdfauth, rv-imgauth.",
+          "required": "no",
+          "default": "Todas las herramientas aptas para la composición",
+          "validation": "Use rv- seguido de una o más letras ASCII minúsculas, cifras o guiones."
+        },
+        "exclude_tools": {
+          "meaning": "Omite estas herramientas aunque figuren en Solo estas herramientas.",
+          "input": "Nombres separados por comas, p. ej., rv-pdfauth, rv-imgauth.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "Use rv- seguido de una o más letras ASCII minúsculas, cifras o guiones."
+        },
+        "hashes": {
+          "meaning": "Algoritmos para el registro de hashes y las huellas de las salidas generadas.",
+          "input": "Seleccione uno o dos algoritmos.",
+          "required": "yes",
+          "default": "sha256",
+          "validation": "Debe quedar al menos uno seleccionado. Una tercera opción queda desactivada."
+        },
+        "md5": {
+          "meaning": "Incluye md5 en la selección de hashes.",
+          "input": "Marque o desmarque la casilla.",
+          "required": "no",
+          "default": "Desactivado",
+          "validation": "Se bloquean la única casilla marcada y cualquier tercera opción."
+        },
+        "sha1": {
+          "meaning": "Incluye sha1 en la selección de hashes.",
+          "input": "Marque o desmarque la casilla.",
+          "required": "no",
+          "default": "Desactivado",
+          "validation": "Se bloquean la única casilla marcada y cualquier tercera opción."
+        },
+        "sha256": {
+          "meaning": "Incluye sha256 en la selección de hashes.",
+          "input": "Marque o desmarque la casilla.",
+          "required": "no",
+          "default": "Activado",
+          "validation": "Se bloquean la única casilla marcada y cualquier tercera opción."
+        },
+        "sha512": {
+          "meaning": "Incluye sha512 en la selección de hashes.",
+          "input": "Marque o desmarque la casilla.",
+          "required": "no",
+          "default": "Desactivado",
+          "validation": "Se bloquean la única casilla marcada y cualquier tercera opción."
+        },
+        "sha3_256": {
+          "meaning": "Incluye sha3-256 en la selección de hashes.",
+          "input": "Marque o desmarque la casilla.",
+          "required": "no",
+          "default": "Desactivado",
+          "validation": "Se bloquean la única casilla marcada y cualquier tercera opción."
+        },
+        "blake3": {
+          "meaning": "Incluye blake3 en la selección de hashes.",
+          "input": "Marque o desmarque la casilla.",
+          "required": "no",
+          "default": "Desactivado",
+          "validation": "Se bloquean la única casilla marcada y cualquier tercera opción."
+        },
+        "final": {
+          "meaning": "Registra la aprobación del perito y marca el dictamen como final. La firma de PDF usa el certificado configurado.",
+          "input": "Marque después de revisar el borrador.",
+          "required": "no",
+          "default": "Sin marcar (borrador)",
+          "validation": ""
+        },
+        "tsa": {
+          "meaning": "Envía el hash de la cabecera de la cadena de auditoría de la ejecución a la autoridad configurada para obtener un sello de tiempo RFC 3161.",
+          "input": "Marque para solicitar un sello de tiempo en la URL configurada.",
+          "required": "no",
+          "default": "Activado",
+          "validation": "Si la solicitud falla, queda pendiente y la generación continúa."
+        },
+        "tsa_url": {
+          "meaning": "La dirección para la solicitud de sello de tiempo.",
+          "input": "Introduzca la URL HTTP o HTTPS de la autoridad de sellado de tiempo.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com",
+          "validation": "No está disponible con Sello de tiempo confiable desactivado. Una URL vacía o no válida hace fallar la solicitud y esta queda pendiente."
+        },
+        "sign_cert": {
+          "meaning": "Firma los PDF generados con el certificado y la clave privada seleccionados.",
+          "input": "Introduzca la ruta de un archivo PKCS#12 (.p12/.pfx) o use el selector de archivos.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "Se rechaza un archivo inexistente antes de la vista previa o la generación. La generación falla si no se puede cargar el certificado o la clave privada."
+        },
+        "cert_browse": {
+          "meaning": "Abre el selector de certificado de firma.",
+          "input": "Seleccione un archivo .p12 o .pfx.",
+          "required": "button",
+          "default": "",
+          "validation": "Solo en Windows."
+        },
+        "sign_pass": {
+          "meaning": "Desbloquea el certificado de firma. La contraseña queda en memoria y se omite de los logs.",
+          "input": "Introduzca la contraseña de PKCS#12. Deje el campo vacío si la contraseña está vacía.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "La ejecución falla si la contraseña no permite abrir el archivo seleccionado."
+        },
+        "preview": {
+          "meaning": "Verifica y compone una vista previa de las ejecuciones aptas sin escribir archivos ni añadir entradas al log del caso.",
+          "input": "Pulse.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible sin una ejecución en curso y con un caso verificado. Al pulsar se vuelven a comprobar los ajustes."
+        },
+        "preview_sections": {
+          "meaning": "Muestra una sección con la estructura del dictamen de la vista previa y en el primer idioma de los informes seleccionado.",
+          "input": "Seleccione un título de sección en la lista.",
+          "required": "no",
+          "default": "Primera sección",
+          "validation": "Disponible después de una vista previa correcta."
+        },
+        "start": {
+          "meaning": "Inicia una nueva ejecución del dictamen dentro de la carpeta del caso.",
+          "input": "Pulse.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible sin una ejecución en curso y con un caso verificado. Al pulsar se vuelven a comprobar los ajustes."
+        },
+        "cancel": {
+          "meaning": "Solicita la cancelación. La ejecución comprueba la solicitud una vez tras componer el dictamen y escribe las salidas aunque registre la cancelación.",
+          "input": "Pulse.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible durante una ejecución. Una solicitud posterior a la comprobación puede llegar demasiado tarde."
+        },
+        "open_report": {
+          "meaning": "Abre el HTML del dictamen en el idioma de los informes (inglés para EN + ES + FR).",
+          "input": "Pulse.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible cuando una ejecución terminada o cancelada tiene un resultado."
+        },
+        "open_logs": {
+          "meaning": "Abre la carpeta de logs de la ejecución.",
+          "input": "Pulse.",
+          "required": "button",
+          "default": "",
+          "validation": "Disponible cuando una ejecución terminada o cancelada tiene un resultado."
+        },
+        "warnings": {
+          "meaning": "Despliega o contrae las advertencias y su recuento.",
+          "input": "Pulse el encabezado. Al principio está desplegado.",
+          "required": "button",
+          "default": "",
+          "validation": "Visible cuando hay advertencias."
+        }
+      }
+    }
   }
 }

@@ -8,6 +8,30 @@ previsualizar cada sección, generar el dictamen. Qué hace cada botón y qué e
 
 ![Ventana principal con el caso de muestra y la sección Resultados de la vista previa](images/gui-main.png)
 
+## Cómo usar (ayuda en la aplicación)
+
+El botón **Cómo usar** (barra superior, a la derecha) abre un panel sobre la ventana: para qué sirve, los pasos en
+orden, una tabla de cada campo y botón (su etiqueta tal como se ve, qué significa, si es obligatorio y, si es
+opcional, su valor por defecto, qué escribir, qué lo hace no válido), qué escribe la ejecución y dónde, y la ruta de la
+guía completa en la carpeta de instalación (`docs\quick-guide.es.md`, en el idioma de la interfaz). **Cerrar** o
+Escape lo cierra. En el formulario, los campos obligatorios terminan en ` *`, y al pasar el ratón sobre un campo se ve
+el mismo significado. Al abrir el panel, abrir la guía y cerrar el panel, cada acción queda registrada en el log de
+auditoría de la próxima generación (`ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed`). El mismo texto,
+generado desde los mismos datos, está en
+[quick-guide.es.md](quick-guide.es.md) ("Ayuda en la aplicación").
+
+```mermaid
+flowchart LR
+    B["Cómo usar<br/>(barra superior)"] --> P["Panel de ayuda"]
+    P --> S["para qué sirve / pasos"]
+    P --> F["tabla de campos<br/>etiqueta / significado / obligatorio/defecto / qué escribir / no válido si"]
+    P --> O["salidas<br/>runs/rv-report/RUN-ID: logs + informes"]
+    P --> G["docs\quick-guide*.md<br/>en la carpeta de instalación"]
+    D[("i18n/LANG.json<br/>sección help")] --> P
+    D --> Q["tablas de la guía rápida<br/>(generadas, probadas)"]
+    D --> T["texto al pasar el ratón y * en<br/>los campos obligatorios"]
+```
+
 ## Flujo de trabajo
 
 ```mermaid

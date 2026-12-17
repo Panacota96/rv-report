@@ -65,6 +65,66 @@ gardée en mémoire, puis écrite dans le journal d'audit de l'exécution sous f
 Le sélecteur **Langue de l'interface** (en haut à droite) est enregistré comme `ui_interface_language_changed`. Quand
 RV Hub ouvre l'application sur un dossier d'affaire, le journal commence par `ui_case_dir_from_launcher`.
 
+## Aide intégrée
+
+Dans la barre du haut, cliquez sur **Mode d'emploi**. Survolez les commandes du formulaire pour lire leur description. Cliquez sur **Fermer** ou appuyez sur Échap pour fermer le panneau. **Ouvrir le guide** ouvre la copie installée de ce guide si elle est disponible.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### RV Report
+
+Assemblez un rapport d'expertise à partir d'une affaire Rakvor existante. RV Report vérifie l'affaire et les exécutions admissibles avant de citer leurs constats comme signaux techniques. L'expert relit le rapport et assume ses conclusions.
+
+1. Choisissez le dossier de l'affaire, puis vérifiez Structure, Langue des rapports et les renseignements sur l'expert.
+2. Ajoutez éventuellement la mission et les filtres d'outils. Gardez un ou deux algorithmes d'empreinte sélectionnés et vérifiez les options d'horodatage et de signature.
+3. Utilisez Aperçu pour examiner les sections, les exclusions et les lacunes. Gardez la version en projet jusqu'à ce qu'elle soit prête pour la validation de l'expert.
+4. Cliquez sur Générer le rapport. Utilisez Ouvrir le rapport ou Ouvrir le dossier des journaux lorsque le résultat apparaît. Examinez les avertissements et les nombres de signaux.
+
+| Champ (tel qu'affiché) | Ce qu'il signifie | Obligatoire ? | Quoi saisir | Invalide si |
+| --- | --- | --- | --- | --- |
+| **Langue de l'interface** | Change la langue de la fenêtre et de son aide. La langue des rapports se règle séparément. | Facultatif (par défaut : English) | English, Español ou Français. | - |
+| **1. Dossier de l'affaire** | L'affaire existante à partir de laquelle assembler le rapport. | Obligatoire | Saisissez le chemin et quittez le champ, utilisez le sélecteur de dossiers ou déposez le dossier dans la fenêtre. | L'aperçu et la génération exigent un dossier contenant case.json qui passe la vérification. |
+| **Parcourir…** | Ouvre le sélecteur du dossier de l'affaire. | Bouton | Sélectionnez le dossier contenant case.json. | Sous Windows uniquement. |
+| **Structure** | Sélectionne la structure du rapport d'expertise. Les fiches de possession suivent la juridiction de l'affaire. | Facultatif (par défaut : Comme l'affaire (case.json)) | Comme l'affaire (case.json), Colombie ou France. | - |
+| **Langue des rapports** | Définit les langues des rapports. L'aperçu utilise la première langue de la sélection. | Facultatif (par défaut : English) | English, Español, Français ou EN + ES + FR. | - |
+| **Expert** | Identifie l'expert dans le rapport et le journal d'audit. | Facultatif (par défaut : Nom d'utilisateur du système) | Saisissez un nom. Un champ vide reprend le nom d'utilisateur du système. | - |
+| **Identification de l'expert** | Ajoute l'identification de l'expert au rapport. | Facultatif (par défaut : Vide) | Saisissez l'identifiant de l'expert. | - |
+| **Mission / demande (fichier texte)** | Cite la mission dans le rapport et inscrit son SHA-256 au journal d'audit. | Facultatif (par défaut : Vide) | Saisissez le chemin d'un fichier texte UTF-8 ou utilisez le sélecteur de fichiers. | Le fichier doit être lisible, contenir du texte UTF-8 autre que des espaces blancs et respecter la limite de 65536 octets. |
+| **Parcourir…** | Ouvre le sélecteur du fichier de mission. | Bouton | Sélectionnez un fichier .txt. | Sous Windows uniquement. |
+| **Seulement ces outils** | Limite l'assemblage aux exécutions de ces outils. | Facultatif (par défaut : Tous les outils admissibles à l'assemblage) | Noms séparés par des virgules, par ex. rv-pdfauth, rv-imgauth. | Utilisez rv- suivi d'au moins une lettre ASCII minuscule, un chiffre ou un trait d'union. |
+| **Écarter ces outils** | Écarte ces outils même s'ils figurent dans Seulement ces outils. | Facultatif (par défaut : Vide) | Noms séparés par des virgules, par ex. rv-pdfauth, rv-imgauth. | Utilisez rv- suivi d'au moins une lettre ASCII minuscule, un chiffre ou un trait d'union. |
+| **Algorithmes d'empreinte (1 ou 2)** | Algorithmes pour le registre des empreintes et les empreintes des fichiers générés. | Obligatoire | Sélectionnez un ou deux algorithmes. | Au moins un doit rester sélectionné. Un troisième choix est désactivé. |
+| **md5** | Inclut md5 dans la sélection des empreintes. | Facultatif (par défaut : Désactivé) | Cochez ou décochez la case. | La seule case cochée et tout troisième choix sont bloqués. |
+| **sha1** | Inclut sha1 dans la sélection des empreintes. | Facultatif (par défaut : Désactivé) | Cochez ou décochez la case. | La seule case cochée et tout troisième choix sont bloqués. |
+| **sha256** | Inclut sha256 dans la sélection des empreintes. | Facultatif (par défaut : Activé) | Cochez ou décochez la case. | La seule case cochée et tout troisième choix sont bloqués. |
+| **sha512** | Inclut sha512 dans la sélection des empreintes. | Facultatif (par défaut : Désactivé) | Cochez ou décochez la case. | La seule case cochée et tout troisième choix sont bloqués. |
+| **sha3-256** | Inclut sha3-256 dans la sélection des empreintes. | Facultatif (par défaut : Désactivé) | Cochez ou décochez la case. | La seule case cochée et tout troisième choix sont bloqués. |
+| **blake3** | Inclut blake3 dans la sélection des empreintes. | Facultatif (par défaut : Désactivé) | Cochez ou décochez la case. | La seule case cochée et tout troisième choix sont bloqués. |
+| **Version finale (validation de l'expert, auditée) ; non coché = projet** | Enregistre la validation de l'expert et marque le rapport comme final. La signature PDF utilise le certificat configuré. | Facultatif (par défaut : Non coché (projet)) | Cochez après avoir relu le projet. | - |
+| **Horodatage de confiance** | Envoie l'empreinte de la tête de la chaîne d'audit de l'exécution à l'autorité configurée pour obtenir un horodatage RFC 3161. | Facultatif (par défaut : Activé) | Cochez pour demander un horodatage à l'URL configurée. | Si la demande échoue, elle reste en attente et la génération continue. |
+| **URL de l'autorité d'horodatage** | L'adresse pour la demande d'horodatage. | Facultatif (par défaut : http://timestamp.digicert.com) | Saisissez l'URL HTTP ou HTTPS de l'autorité d'horodatage. | Indisponible si Horodatage de confiance est désactivé. Une URL vide ou invalide fait échouer la demande, qui reste en attente. |
+| **Certificat de signature (.p12/.pfx)** | Signe les PDF générés avec le certificat et la clé privée sélectionnés. | Facultatif (par défaut : Vide) | Saisissez le chemin d'un fichier PKCS#12 (.p12/.pfx) ou utilisez le sélecteur de fichiers. | Un fichier introuvable est refusé avant l'aperçu ou la génération. La génération échoue si le certificat ou la clé privée ne peut pas être chargé. |
+| **Parcourir…** | Ouvre le sélecteur du certificat de signature. | Bouton | Sélectionnez un fichier .p12 ou .pfx. | Sous Windows uniquement. |
+| **Mot de passe du certificat** | Déverrouille le certificat de signature. Le mot de passe reste en mémoire et est omis des journaux. | Facultatif (par défaut : Vide) | Saisissez le mot de passe PKCS#12. Laissez le champ vide si le mot de passe est vide. | L'exécution échoue si le mot de passe ne permet pas de déverrouiller le fichier sélectionné. |
+| **Aperçu** | Vérifie et assemble un aperçu à partir des exécutions admissibles sans écrire de fichiers ni ajouter d'entrées au journal de l'affaire. | Bouton | Cliquez. | Disponible hors exécution avec une affaire vérifiée. Un clic déclenche une nouvelle vérification des réglages. |
+| **Sections de l'aperçu** | Affiche une section selon la structure du rapport de l'aperçu et dans la première langue de rapport sélectionnée. | Facultatif (par défaut : Première section) | Sélectionnez un titre de section dans la liste. | Disponible après un aperçu réussi. |
+| **Générer le rapport** | Lance une nouvelle génération de rapport dans le dossier de l'affaire. | Bouton | Cliquez. | Disponible hors exécution avec une affaire vérifiée. Un clic déclenche une nouvelle vérification des réglages. |
+| **Annuler** | Demande l'annulation. L'exécution vérifie la demande une fois après l'assemblage et écrit les fichiers de sortie même si l'annulation est enregistrée. | Bouton | Cliquez. | Disponible pendant l'exécution. Une demande après la vérification peut arriver trop tard. |
+| **Ouvrir le rapport** | Ouvre le rapport d'expertise HTML dans la langue des rapports (anglais pour EN + ES + FR). | Bouton | Cliquez. | Disponible lorsqu'une exécution terminée ou annulée a produit un résultat. |
+| **Ouvrir le dossier des journaux** | Ouvre le dossier des journaux de l'exécution. | Bouton | Cliquez. | Disponible lorsqu'une exécution terminée ou annulée a produit un résultat. |
+| **Avertissements** | Développe ou replie les avertissements et leur nombre. | Bouton | Cliquez sur l'en-tête. Il est initialement développé. | Visible en présence d'avertissements. |
+
+Ce qu'il écrit et affiche:
+
+- L'aperçu affiche les sections et les nombres sans écrire de fichiers. Son événement d'audit est inclus lors de la prochaine génération de rapport.
+- Dans le dossier de l'affaire, runs/rv-report/RUN-ID/logs/ contient audit.jsonl, audit.log, hashes.csv pour les fichiers lus et environment.json. Un horodatage réussi ajoute timestamp-SEQ.tsr et timestamp-SEQ.json. La génération ajoute aussi des événements à case-log.jsonl.
+- Dans la même exécution, reports/ contient expert-report.json, statistics.json et les fichiers expert-report.LANG et statistics.LANG en HTML et PDF pour chaque langue sélectionnée. Pour chaque élément enregistré, reports/items/ contient technical.json, summary.json et les fichiers techniques et de synthèse en HTML et PDF par langue.
+- La fenêtre affiche l'état de l'exécution et les nombres de signaux. Examinez les avertissements sur les exécutions écartées et les demandes d'horodatage.
+- La vérification réussie de la chaîne d'audit n'a trouvé aucune entrée modifiée, supprimée ou réordonnée. Un ancrage externe est nécessaire pour détecter une troncature ou une réécriture complète.
+
+Les éléments de preuve ne sont jamais modifiés : les outils Rakvor les lisent seulement. Chaque résultat est un signal, pas un verdict : il dit ce qui a été observé, pas ce que cela prouve.
+<!-- help:end -->
+
 ## Tâche 1 : Assembler le projet de rapport d'une affaire
 
 1. Vérifiez une fois le binaire sur ce PC : `rv-report self-test` doit afficher `PASS` pour chaque algorithme (code de

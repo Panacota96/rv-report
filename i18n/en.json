@@ -303,7 +303,15 @@
     "runs": "runs",
     "run_excluded": "Run excluded (not verified, not quoted)",
     "case_dir_needed": "Choose a case folder first.",
-    "cert_missing": "Signing certificate not found"
+    "cert_missing": "Signing certificate not found",
+    "tsa_url": "Timestamp authority URL",
+    "preview_sections": "Preview sections",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3_256": "sha3-256",
+    "blake3": "blake3"
   },
   "expert": {
     "title_co": "Expert report (dictamen pericial) — digital evidence",
@@ -538,5 +546,270 @@
     "verification": "an RV Hub verification run (no findings about the evidence)",
     "tool_filter": "left out by --include-tool / --exclude-tool",
     "superseded": "an older timeline run: only the latest verified one is used"
+  },
+  "help": {
+    "panel": {
+      "open": "How to use",
+      "open_tip": "Help for this screen: what it is for, the steps, every field (required or optional) and what it writes.",
+      "title": "How to use",
+      "close": "Close",
+      "screens": "Screen:",
+      "purpose": "What this screen is for",
+      "steps": "Steps",
+      "fields": "Fields and buttons",
+      "required_note": "Fields marked * are required. Hover over a field in the window to see what it means.",
+      "col_field": "Field (as shown)",
+      "col_meaning": "What it means",
+      "col_required": "Required?",
+      "col_input": "What to enter",
+      "col_validation": "Invalid when",
+      "yes": "Required",
+      "no": "Optional",
+      "button": "Button",
+      "default": "default: %{value}",
+      "outputs": "What it writes and shows",
+      "read_only": "The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.",
+      "guide": "Full guide (English)",
+      "guide_file": "quick-guide.md",
+      "guide_open": "Open the guide",
+      "guide_missing": "Not found next to this program (portable copy or developer build): see docs/quick-guide.md in the release zip or the repository.",
+      "escape": "Escape also closes this panel."
+    },
+    "main": {
+      "title": "RV Report",
+      "purpose": "Assemble an expert report from an existing Rakvor case. RV Report checks the case and eligible tool runs before quoting their findings as technical signals. The examiner reviews the report and owns its conclusions.",
+      "steps": [
+        "Choose the case folder, then check Structure, Report language and the examiner details.",
+        "Optionally add the mandate and tool filters. Keep one or two hash algorithms selected and check your timestamp and signing options.",
+        "Use Preview to review the sections, exclusions and gaps. Leave the version as draft until it is ready for examiner sign-off.",
+        "Click Generate report. Use Open report or Open log folder when the result appears. Review any warnings and the signal counts."
+      ],
+      "outputs": [
+        "Preview shows sections and counts without writing files. Its audit event is included when you next generate a report.",
+        "In the case folder, runs/rv-report/RUN-ID/logs/ contains audit.jsonl, audit.log, hashes.csv for the files read, and environment.json. A successful timestamp adds timestamp-SEQ.tsr and timestamp-SEQ.json. Generation also appends events to case-log.jsonl.",
+        "In the same run, reports/ contains expert-report.json, statistics.json, and expert-report.LANG and statistics.LANG files in HTML and PDF for each selected language. Each registered item gets technical.json, summary.json and localized technical and summary HTML and PDF files under reports/items/.",
+        "The window shows the run status and signal counts. Review any warnings about excluded runs and timestamp requests.",
+        "A successful audit-chain check found no edited, deleted or reordered entry. Detecting truncation or a full rewrite requires an outside anchor."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Changes the window and its help. Report language is set separately.",
+          "input": "English, Español or Français.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "case_dir": {
+          "meaning": "The existing case to assemble a report from.",
+          "input": "Enter the folder path and leave the field, use the folder picker, or drop the folder on the window.",
+          "required": "yes",
+          "default": "None, unless supplied at launch",
+          "validation": "Preview and generation require a case folder with case.json that passes verification."
+        },
+        "case_browse": {
+          "meaning": "Opens the case folder picker.",
+          "input": "Select the folder containing case.json.",
+          "required": "button",
+          "default": "",
+          "validation": "Windows only."
+        },
+        "structure": {
+          "meaning": "Selects the expert report structure. Custody forms follow the case jurisdiction.",
+          "input": "As the case (case.json), Colombia or France.",
+          "required": "no",
+          "default": "As the case (case.json)",
+          "validation": ""
+        },
+        "report_lang": {
+          "meaning": "Sets report languages. Preview uses the first language in the selection.",
+          "input": "English, Español, Français or EN + ES + FR.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "examiner": {
+          "meaning": "Names the examiner in the report and audit log.",
+          "input": "Enter a name. Blank uses the OS user name.",
+          "required": "no",
+          "default": "OS user name",
+          "validation": ""
+        },
+        "examiner_id": {
+          "meaning": "Adds the examiner's identification to the report.",
+          "input": "Enter the examiner's identifier.",
+          "required": "no",
+          "default": "Empty",
+          "validation": ""
+        },
+        "mandate": {
+          "meaning": "Quotes the mandate in the report and records its SHA-256 in the audit log.",
+          "input": "Enter a UTF-8 text file path or use the file picker.",
+          "required": "no",
+          "default": "Empty",
+          "validation": "The file must be readable, non-blank UTF-8 text and within the size limit (65536 bytes)."
+        },
+        "mandate_browse": {
+          "meaning": "Opens the mandate file picker.",
+          "input": "Select a .txt file.",
+          "required": "button",
+          "default": "",
+          "validation": "Windows only."
+        },
+        "include_tools": {
+          "meaning": "Restricts assembly to runs from these tools.",
+          "input": "Comma-separated names, e.g. rv-pdfauth, rv-imgauth.",
+          "required": "no",
+          "default": "All tools eligible for assembly",
+          "validation": "Use rv- followed by one or more lowercase ASCII letters, digits or hyphens."
+        },
+        "exclude_tools": {
+          "meaning": "Leaves these tools out, even if they are listed under Only these tools.",
+          "input": "Comma-separated names, e.g. rv-pdfauth, rv-imgauth.",
+          "required": "no",
+          "default": "Empty",
+          "validation": "Use rv- followed by one or more lowercase ASCII letters, digits or hyphens."
+        },
+        "hashes": {
+          "meaning": "Algorithms for the hash register and generated output digests.",
+          "input": "Select one or two algorithms.",
+          "required": "yes",
+          "default": "sha256",
+          "validation": "At least one must remain selected. A third choice is disabled."
+        },
+        "md5": {
+          "meaning": "Includes md5 in the hash selection.",
+          "input": "Tick or clear the checkbox.",
+          "required": "no",
+          "default": "Off",
+          "validation": "The only selected box and any third choice are locked."
+        },
+        "sha1": {
+          "meaning": "Includes sha1 in the hash selection.",
+          "input": "Tick or clear the checkbox.",
+          "required": "no",
+          "default": "Off",
+          "validation": "The only selected box and any third choice are locked."
+        },
+        "sha256": {
+          "meaning": "Includes sha256 in the hash selection.",
+          "input": "Tick or clear the checkbox.",
+          "required": "no",
+          "default": "On",
+          "validation": "The only selected box and any third choice are locked."
+        },
+        "sha512": {
+          "meaning": "Includes sha512 in the hash selection.",
+          "input": "Tick or clear the checkbox.",
+          "required": "no",
+          "default": "Off",
+          "validation": "The only selected box and any third choice are locked."
+        },
+        "sha3_256": {
+          "meaning": "Includes sha3-256 in the hash selection.",
+          "input": "Tick or clear the checkbox.",
+          "required": "no",
+          "default": "Off",
+          "validation": "The only selected box and any third choice are locked."
+        },
+        "blake3": {
+          "meaning": "Includes blake3 in the hash selection.",
+          "input": "Tick or clear the checkbox.",
+          "required": "no",
+          "default": "Off",
+          "validation": "The only selected box and any third choice are locked."
+        },
+        "final": {
+          "meaning": "Records the examiner's sign-off and marks the report final. PDF signing uses the certificate setting.",
+          "input": "Tick after reviewing the draft.",
+          "required": "no",
+          "default": "Unticked (draft)",
+          "validation": ""
+        },
+        "tsa": {
+          "meaning": "Sends the run's audit chain head digest to the configured authority for an RFC 3161 timestamp.",
+          "input": "Tick to request a timestamp at the configured URL.",
+          "required": "no",
+          "default": "On",
+          "validation": "A failed request is recorded as pending and generation continues."
+        },
+        "tsa_url": {
+          "meaning": "The endpoint for the timestamp request.",
+          "input": "Enter the timestamp authority's HTTP or HTTPS URL.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com",
+          "validation": "Unavailable while Trusted timestamp is off. An empty or invalid URL causes the request to fail and be recorded as pending."
+        },
+        "sign_cert": {
+          "meaning": "Signs generated PDFs using the selected certificate and private key.",
+          "input": "Enter a PKCS#12 (.p12/.pfx) file path or use the file picker.",
+          "required": "no",
+          "default": "Empty",
+          "validation": "A missing file is refused before preview or generation. Generation fails if the certificate or private key cannot be loaded."
+        },
+        "cert_browse": {
+          "meaning": "Opens the signing certificate picker.",
+          "input": "Select a .p12 or .pfx file.",
+          "required": "button",
+          "default": "",
+          "validation": "Windows only."
+        },
+        "sign_pass": {
+          "meaning": "Unlocks the signing certificate. The password stays in memory and is omitted from logs.",
+          "input": "Enter the PKCS#12 password. Leave blank for an empty password.",
+          "required": "no",
+          "default": "Empty",
+          "validation": "The run fails if the supplied password cannot unlock the selected file."
+        },
+        "preview": {
+          "meaning": "Verifies and assembles a preview from eligible runs without writing files or appending to the case log.",
+          "input": "Click.",
+          "required": "button",
+          "default": "",
+          "validation": "Available while idle with a verified case. Settings are checked again on click."
+        },
+        "preview_sections": {
+          "meaning": "Displays a section in the preview's report structure and the first selected report language.",
+          "input": "Select a section title in the list.",
+          "required": "no",
+          "default": "First section",
+          "validation": "Available after a successful preview."
+        },
+        "start": {
+          "meaning": "Starts a new report run inside the case folder.",
+          "input": "Click.",
+          "required": "button",
+          "default": "",
+          "validation": "Available while idle with a verified case. Settings are checked again on click."
+        },
+        "cancel": {
+          "meaning": "Requests cancellation. The run checks once after assembly and still writes outputs when cancellation is recorded.",
+          "input": "Click.",
+          "required": "button",
+          "default": "",
+          "validation": "Available during a run. A request after the check can arrive too late."
+        },
+        "open_report": {
+          "meaning": "Opens the expert report HTML in the report language (English for EN + ES + FR).",
+          "input": "Click.",
+          "required": "button",
+          "default": "",
+          "validation": "Available when a completed or cancelled run has an outcome."
+        },
+        "open_logs": {
+          "meaning": "Opens the run's logs folder.",
+          "input": "Click.",
+          "required": "button",
+          "default": "",
+          "validation": "Available when a completed or cancelled run has an outcome."
+        },
+        "warnings": {
+          "meaning": "Expands or collapses the warnings and their count.",
+          "input": "Click the header. Initially expanded.",
+          "required": "button",
+          "default": "",
+          "validation": "Visible when there are warnings."
+        }
+      }
+    }
   }
 }

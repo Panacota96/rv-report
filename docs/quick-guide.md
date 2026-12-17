@@ -61,6 +61,66 @@ then written to the run's audit log as a `ui_*` entry when the run starts.
 The **Interface language** selector (top right) is recorded as `ui_interface_language_changed`. When RV Hub opens the
 app on a case folder, the log starts with `ui_case_dir_from_launcher`.
 
+## In-app help
+
+In the top bar, click **How to use**. Hover over the form controls to read their descriptions. Click **Close** or press Escape to close the panel. **Open the guide** opens the installed copy of this guide when available.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### RV Report
+
+Assemble an expert report from an existing Rakvor case. RV Report checks the case and eligible tool runs before quoting their findings as technical signals. The examiner reviews the report and owns its conclusions.
+
+1. Choose the case folder, then check Structure, Report language and the examiner details.
+2. Optionally add the mandate and tool filters. Keep one or two hash algorithms selected and check your timestamp and signing options.
+3. Use Preview to review the sections, exclusions and gaps. Leave the version as draft until it is ready for examiner sign-off.
+4. Click Generate report. Use Open report or Open log folder when the result appears. Review any warnings and the signal counts.
+
+| Field (as shown) | What it means | Required? | What to enter | Invalid when |
+| --- | --- | --- | --- | --- |
+| **Interface language** | Changes the window and its help. Report language is set separately. | Optional (default: English) | English, Español or Français. | - |
+| **1. Case folder** | The existing case to assemble a report from. | Required | Enter the folder path and leave the field, use the folder picker, or drop the folder on the window. | Preview and generation require a case folder with case.json that passes verification. |
+| **Browse…** | Opens the case folder picker. | Button | Select the folder containing case.json. | Windows only. |
+| **Structure** | Selects the expert report structure. Custody forms follow the case jurisdiction. | Optional (default: As the case (case.json)) | As the case (case.json), Colombia or France. | - |
+| **Report language** | Sets report languages. Preview uses the first language in the selection. | Optional (default: English) | English, Español, Français or EN + ES + FR. | - |
+| **Expert (examiner)** | Names the examiner in the report and audit log. | Optional (default: OS user name) | Enter a name. Blank uses the OS user name. | - |
+| **Expert identification** | Adds the examiner's identification to the report. | Optional (default: Empty) | Enter the examiner's identifier. | - |
+| **Mandate / request (text file)** | Quotes the mandate in the report and records its SHA-256 in the audit log. | Optional (default: Empty) | Enter a UTF-8 text file path or use the file picker. | The file must be readable, non-blank UTF-8 text and within the size limit (65536 bytes). |
+| **Browse…** | Opens the mandate file picker. | Button | Select a .txt file. | Windows only. |
+| **Only these tools** | Restricts assembly to runs from these tools. | Optional (default: All tools eligible for assembly) | Comma-separated names, e.g. rv-pdfauth, rv-imgauth. | Use rv- followed by one or more lowercase ASCII letters, digits or hyphens. |
+| **Leave out these tools** | Leaves these tools out, even if they are listed under Only these tools. | Optional (default: Empty) | Comma-separated names, e.g. rv-pdfauth, rv-imgauth. | Use rv- followed by one or more lowercase ASCII letters, digits or hyphens. |
+| **Hash algorithms (1 or 2)** | Algorithms for the hash register and generated output digests. | Required | Select one or two algorithms. | At least one must remain selected. A third choice is disabled. |
+| **md5** | Includes md5 in the hash selection. | Optional (default: Off) | Tick or clear the checkbox. | The only selected box and any third choice are locked. |
+| **sha1** | Includes sha1 in the hash selection. | Optional (default: Off) | Tick or clear the checkbox. | The only selected box and any third choice are locked. |
+| **sha256** | Includes sha256 in the hash selection. | Optional (default: On) | Tick or clear the checkbox. | The only selected box and any third choice are locked. |
+| **sha512** | Includes sha512 in the hash selection. | Optional (default: Off) | Tick or clear the checkbox. | The only selected box and any third choice are locked. |
+| **sha3-256** | Includes sha3-256 in the hash selection. | Optional (default: Off) | Tick or clear the checkbox. | The only selected box and any third choice are locked. |
+| **blake3** | Includes blake3 in the hash selection. | Optional (default: Off) | Tick or clear the checkbox. | The only selected box and any third choice are locked. |
+| **Final version (examiner's sign-off, audited); unticked = draft** | Records the examiner's sign-off and marks the report final. PDF signing uses the certificate setting. | Optional (default: Unticked (draft)) | Tick after reviewing the draft. | - |
+| **Trusted timestamp** | Sends the run's audit chain head digest to the configured authority for an RFC 3161 timestamp. | Optional (default: On) | Tick to request a timestamp at the configured URL. | A failed request is recorded as pending and generation continues. |
+| **Timestamp authority URL** | The endpoint for the timestamp request. | Optional (default: http://timestamp.digicert.com) | Enter the timestamp authority's HTTP or HTTPS URL. | Unavailable while Trusted timestamp is off. An empty or invalid URL causes the request to fail and be recorded as pending. |
+| **Signing certificate (.p12/.pfx)** | Signs generated PDFs using the selected certificate and private key. | Optional (default: Empty) | Enter a PKCS#12 (.p12/.pfx) file path or use the file picker. | A missing file is refused before preview or generation. Generation fails if the certificate or private key cannot be loaded. |
+| **Browse…** | Opens the signing certificate picker. | Button | Select a .p12 or .pfx file. | Windows only. |
+| **Certificate password** | Unlocks the signing certificate. The password stays in memory and is omitted from logs. | Optional (default: Empty) | Enter the PKCS#12 password. Leave blank for an empty password. | The run fails if the supplied password cannot unlock the selected file. |
+| **Preview** | Verifies and assembles a preview from eligible runs without writing files or appending to the case log. | Button | Click. | Available while idle with a verified case. Settings are checked again on click. |
+| **Preview sections** | Displays a section in the preview's report structure and the first selected report language. | Optional (default: First section) | Select a section title in the list. | Available after a successful preview. |
+| **Generate report** | Starts a new report run inside the case folder. | Button | Click. | Available while idle with a verified case. Settings are checked again on click. |
+| **Cancel** | Requests cancellation. The run checks once after assembly and still writes outputs when cancellation is recorded. | Button | Click. | Available during a run. A request after the check can arrive too late. |
+| **Open report** | Opens the expert report HTML in the report language (English for EN + ES + FR). | Button | Click. | Available when a completed or cancelled run has an outcome. |
+| **Open log folder** | Opens the run's logs folder. | Button | Click. | Available when a completed or cancelled run has an outcome. |
+| **Warnings** | Expands or collapses the warnings and their count. | Button | Click the header. Initially expanded. | Visible when there are warnings. |
+
+What it writes and shows:
+
+- Preview shows sections and counts without writing files. Its audit event is included when you next generate a report.
+- In the case folder, runs/rv-report/RUN-ID/logs/ contains audit.jsonl, audit.log, hashes.csv for the files read, and environment.json. A successful timestamp adds timestamp-SEQ.tsr and timestamp-SEQ.json. Generation also appends events to case-log.jsonl.
+- In the same run, reports/ contains expert-report.json, statistics.json, and expert-report.LANG and statistics.LANG files in HTML and PDF for each selected language. Each registered item gets technical.json, summary.json and localized technical and summary HTML and PDF files under reports/items/.
+- The window shows the run status and signal counts. Review any warnings about excluded runs and timestamp requests.
+- A successful audit-chain check found no edited, deleted or reordered entry. Detecting truncation or a full rewrite requires an outside anchor.
+
+The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.
+<!-- help:end -->
+
 ## Task 1: Assemble the draft report of a case
 
 1. Check the build once on this PC: `rv-report self-test` must print `PASS` for every algorithm (exit code 0).

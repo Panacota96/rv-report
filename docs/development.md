@@ -1,6 +1,6 @@
 # Development, CI/CD and releases
 
-[Trace one result from theory to a core test](architecture.md#developer-walkthrough) · [Theory of operation](theory.md)
+[Trace one result from theory to a core test](architecture.md#developer-walkthrough) · [Theory of operation](theory.md) · [Contributing](../CONTRIBUTING.md)
 
 ## Build and test locally
 
@@ -9,9 +9,18 @@ cargo build --workspace                 # debug build of core, CLI and GUI
 cargo test  --workspace                 # unit + integration tests (GUI tests are headless)
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
-cargo run -p rv-report-cli -- assemble --case-dir <copy of examples/sample/case> --lang all
 cargo run -p rv-report-gui
 ```
+
+Assemble a disposable copy so the sample case stays unchanged. From the repository root in PowerShell, run
+
+```powershell
+$copy = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+Copy-Item -LiteralPath examples/sample/case -Destination $copy -Recurse
+cargo run --locked -p rv-report-cli -- assemble --case-dir $copy --lang all --no-timestamp
+```
+
+For the bundled sample, expect exit code 0 with four verified runs, one skipped and none excluded. Inspect the new run under `$copy/runs/rv-report`.
 
 Linux needs no system packages to build. On Windows use the MSVC toolchain (`rustup default stable-msvc`);
 binaries are linked with the static C runtime (`.cargo/config.toml`), so they run on a clean Windows 10/11.

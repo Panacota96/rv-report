@@ -19,6 +19,26 @@ flowchart LR
     RUN --> AUD["audit.rs"]
 ```
 
+## Developer walkthrough
+
+[Core API](../src/core/src/lib.rs) · [Reading run records](theory.md#how-to-interpret-a-run-record)
+
+**Why check a source before quoting it?**
+
+A quote can reproduce a modified log perfectly. Recomputing the entry hash tests whether the stored record agrees with its content before the report relies on it.
+
+Read [B2 Run verification](theory.md#b2-run-verification) and inspect [sources.rs](../src/core/src/sources.rs).
+Before running the test, predict which result the caller should surface and which conclusion would
+require more evidence. From the repository root, after [setting up the build](development.md), run
+
+```sh
+cargo test --locked -p rv-report-core --lib chain_check_catches_an_edit
+```
+
+Expect one matching test to pass. A run with zero matching tests leaves this example unchecked.
+
+The original chain passes. Changing the value 2 to 3 causes an `entry_hash` error. Even an intact chain cannot validate the source examiner's interpretation.
+
 ## Modules
 
 | File | Role | Shared with the suite |

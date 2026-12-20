@@ -145,6 +145,11 @@
       "shows": "Ce chemin a déjà été enregistré comme %{previous_id} avec un autre contenu ; le contenu actuel reçoit un nouvel ID d'élément.",
       "does_not_prove": "Quelle version est l'originale ni pourquoi le contenu a changé."
     },
+    "COLLECTION_OUTPUT_MISSING": {
+      "title": "Fichier de collecte indisponible",
+      "shows": "HashInv n’a pas trouvé %{artifact} lors de l’enregistrement %{run_id} (entrée de collecte n° %{entry}). Source %{source}.",
+      "does_not_prove": "Cette absence ne démontre ni une modification du fichier, ni la cause de son absence, ni une intention."
+    },
     "RUN_EXCLUDED": {
       "title": "Exécution exclue : échec de vérification",
       "shows": "L'exécution %{run_id} de %{tool} a échoué à la vérification (%{reason}) ; aucun de ses résultats n'est cité dans ce rapport.",

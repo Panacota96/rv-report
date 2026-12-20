@@ -145,6 +145,11 @@
       "shows": "This path was registered earlier as %{previous_id} with other content; the current content gets a new evidence ID.",
       "does_not_prove": "Which version is the original or why the content changed."
     },
+    "COLLECTION_OUTPUT_MISSING": {
+      "title": "Collection output unavailable",
+      "shows": "HashInv run %{run_id} could not find %{artifact} at intake (collection entry #%{entry}). Source %{source}.",
+      "does_not_prove": "This does not establish a change to the file, the reason for its absence or anyone’s intent."
+    },
     "RUN_EXCLUDED": {
       "title": "Tool run excluded: failed verification",
       "shows": "The %{tool} run %{run_id} failed verification (%{reason}); none of its results is quoted in this report.",

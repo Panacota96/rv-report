@@ -145,6 +145,11 @@
       "shows": "Esta ruta se registró antes como %{previous_id} con otro contenido; el contenido actual recibe un nuevo ID de evidencia.",
       "does_not_prove": "Cuál versión es la original ni por qué cambió el contenido."
     },
+    "COLLECTION_OUTPUT_MISSING": {
+      "title": "Archivo de la recogida no disponible",
+      "shows": "HashInv no encontró %{artifact} durante el ingreso %{run_id} (entrada de recogida n.º %{entry}). Fuente %{source}.",
+      "does_not_prove": "La ausencia no demuestra que el archivo cambiara, ni explica la causa o la intención de ninguna persona."
+    },
     "RUN_EXCLUDED": {
       "title": "Ejecución excluida: no superó la verificación",
       "shows": "La ejecución %{run_id} de %{tool} no superó la verificación (%{reason}); ninguno de sus resultados se cita en este dictamen.",

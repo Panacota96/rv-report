@@ -306,6 +306,7 @@ fn ts(s: &str) -> Option<jiff::Timestamp> {
 
 /// What one verified run contributed.
 struct RunRead {
+    collection_signals: Vec<ReportSignal>,
     run: RunRef,
     verified: Verified,
     started_details: Value,
@@ -322,8 +323,105 @@ struct RunRead {
     files: Vec<PathBuf>,
 }
 
+// Only HashInv 0.6.5 and older logs need this exact diagnostic. Do not match
+// fragments embedded in other output names, rejection messages or timestamps.
+fn legacy_missing_output(problem: &Value) -> Option<(u64, &str)> {
+    let (path, seq) = problem
+        .as_str()?
+        .strip_prefix("output reports/package/")?
+        .strip_suffix("): deleted or moved after the run")?
+        .rsplit_once(": missing (recorded by audit entry #")?;
+    if path.is_empty() || !seq.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    Some((seq.parse().ok()?, path))
+}
+
+fn missing_outputs(details: &Value) -> impl Iterator<Item = (u64, &str)> {
+    let typed = details["missing_outputs"].as_array();
+    let records = typed.or_else(|| details["problems"].as_array());
+    records.into_iter().flatten().filter_map(move |item| {
+        if typed.is_some() {
+            Some((item["entry"].as_u64()?, item["name"].as_str()?))
+        } else {
+            legacy_missing_output(item)
+        }
+    })
+}
+
+// Never copy raw problems or host paths.
+// Changed files and missing collection logs already have per-item findings.
+fn collection_signals(
+    run: &RunRef,
+    entries: &[(usize, serde_json::Map<String, Value>)],
+) -> Vec<ReportSignal> {
+    let mut signals = Vec::new();
+    if run.tool != "rv-hashinv" {
+        return signals;
+    }
+    for (line, entry) in entries {
+        let d = at(entry, "details");
+        if at(entry, "action") != "collection_linked" || d["verification"] != "problems" {
+            continue;
+        }
+        let mut seen = BTreeSet::new();
+        for (seq, path) in missing_outputs(d) {
+            // Each output_written entry identifies one file in this collection.
+            if seq == 0
+                || d["collection"]["audit_entries"]
+                    .as_u64()
+                    .is_some_and(|n| seq > n)
+                || !seen.insert(seq)
+            {
+                continue;
+            }
+            let name = path.rsplit(['/', '\\']).next().unwrap_or_default();
+            let artifact = if matches!(name, "" | "." | "..")
+                || name.contains([':', '%'])
+                || name.chars().any(|c| {
+                    c.is_control() || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+                }) {
+                "[…]".into()
+            } else {
+                format!("…/{name}")
+            };
+            signals.push(ReportSignal {
+                code: "COLLECTION_OUTPUT_MISSING".into(),
+                severity: Severity::Medium,
+                params: BTreeMap::from([
+                    ("run_id".into(), run.run_id.clone()),
+                    (
+                        "source".into(),
+                        format!("{}/logs/audit.jsonl#L{line}", run.run_dir),
+                    ),
+                    ("artifact".into(), artifact),
+                    ("entry".into(), seq.to_string()),
+                ]),
+                run_id: Some(run.run_id.clone()),
+                evidence_id: None,
+            });
+        }
+    }
+    signals
+}
+
 fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<RunRead, ReadError> {
     let data = RunData::load(case_dir, run)?;
+    // The audit is re-opened after verification. Bind the input to the verified prefix.
+    let n = verified.audit_entries as usize;
+    if n == 0
+        || data
+            .audit
+            .get(n - 1)
+            .and_then(|(_, e)| e.get("entry_hash"))
+            .and_then(Value::as_str)
+            != Some(verified.audit_head.as_str())
+    {
+        return Err(sources::err(
+            "chain_broken",
+            "audit head changed after verification",
+        ));
+    }
     let abs = |rel: &str| data.dir.join(rel);
     let mut files = vec![data.dir.join("logs").join("audit.jsonl")];
     let mut quoted = Vec::new();
@@ -405,6 +503,7 @@ fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<Ru
         .get("reports/timeline.jsonl")
         .and_then(|d| d.get("sha256").cloned());
     Ok(RunRead {
+        collection_signals: collection_signals(run, &data.audit[..n]),
         run: run.clone(),
         verified,
         started_details: data.started_details(),
@@ -510,7 +609,7 @@ pub fn assemble(
         let outcome =
             sources::verify_run(&case_dir, &r).and_then(|v| read_verified(&case_dir, &r, v));
         match outcome {
-            Ok(rr) => {
+            Ok(mut rr) => {
                 a.status = "verified".into();
                 a.audit_entries = rr.verified.audit_entries;
                 a.audit_head = rr.verified.audit_head.clone();
@@ -527,6 +626,7 @@ pub fn assemble(
                 d["outputs_recorded"] = json!(a.outputs_recorded);
                 notes.push(("run_verified".into(), Some(r.run_dir.clone()), d));
                 on_run(i as u64 + 1, total, &r.run_dir, "verified");
+                signals.append(&mut rr.collection_signals);
                 reads.push(rr);
             }
             Err(e) => {
@@ -1074,6 +1174,82 @@ fn timeline_summary(r: &RunRead) -> TimelineSummary {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_collection_outputs_keep_provenance_without_host_paths_or_duplicate_findings() {
+        let run = RunRef {
+            tool: "rv-hashinv".into(),
+            run_id: "intake-1".into(),
+            run_dir: "runs/rv-hashinv/intake-1".into(),
+            ..Default::default()
+        };
+        let missing = "output reports/package/artifacts/private/Alpha.evtx: missing (recorded by audit entry #9): deleted or moved after the run";
+        let event = |state: &str, problems: Value| {
+            let e = json!({"action":"collection_linked", "details":{
+                "verification":state, "problems":problems
+            }});
+            (42, e.as_object().unwrap().clone())
+        };
+        let events = [
+            event("intact", json!([])),
+            event(
+                "missing",
+                json!(["no collection audit log at /private/log"]),
+            ),
+            event(
+                "problems",
+                json!(["output reports/package/other: sha256 differs from audit entry #4"]),
+            ),
+            event("problems", json!([missing, missing])),
+        ];
+        let signals = collection_signals(&run, &events);
+        assert_eq!(signals.len(), 1);
+        let signal = &signals[0];
+        assert_eq!(signal.run_id.as_deref(), Some("intake-1"));
+        assert_eq!(
+            signal.params["source"],
+            "runs/rv-hashinv/intake-1/logs/audit.jsonl#L42"
+        );
+        assert_eq!(signal.params["artifact"], "…/Alpha.evtx");
+        assert_eq!(signal.params["entry"], "9");
+        assert!(!serde_json::to_string(signal).unwrap().contains("private"));
+        assert!(collection_signals(&RunRef::default(), &events).is_empty());
+
+        let mut structured = event("problems", json!([missing]));
+        structured.1["details"]["collection"] = json!({"audit_entries": 12});
+        structured.1["details"]["missing_outputs"] = json!([
+            {"entry":9, "name":"C:\\private\\Beta.evtx"},
+            {"entry":9, "name":"duplicate.evtx"},
+            {"entry":10, "name":"Beta.evtx"},
+            {"entry":11, "name":"spoof\u{202e}txt"},
+            {"entry":12, "name":"private%2Fname"},
+            {"entry":13, "name":"impossible"},
+            {"entry":0, "name":"invalid"},
+            {"entry":"bad", "name":"invalid"},
+            null
+        ]);
+        let signals = collection_signals(&run, &[structured]);
+        assert_eq!(signals.len(), 4);
+        assert_eq!(signals[0].params["artifact"], "…/Beta.evtx");
+        assert_eq!(signals[1].params["artifact"], "…/Beta.evtx");
+        assert_eq!(signals[2].params["artifact"], "[…]");
+        assert_eq!(signals[3].params["artifact"], "[…]");
+        assert!(!serde_json::to_string(&signals).unwrap().contains("private"));
+
+        let mut empty = event("problems", json!([missing]));
+        empty.1["details"]["missing_outputs"] = json!([]);
+        let malformed = event(
+            "problems",
+            json!([
+                missing.replace("#9", "#+9"),
+                missing.replace("#9", "#0"),
+                missing.replace("deleted or moved after the run", "unreadable"),
+                missing.replace("reports/package/", "reports/other/"),
+                format!("{missing} (audit entry #10), not read")
+            ]),
+        );
+        assert!(collection_signals(&run, &[empty, malformed]).is_empty());
+    }
 
     #[test]
     fn printed_limitations_are_paired_from_the_html() {

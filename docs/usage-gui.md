@@ -29,6 +29,8 @@ flowchart LR
     D --> T["hover text and * on<br/>required fields"]
 ```
 
+While a run is in progress the window ignores dropped folders and displays a notice. If the worker stops unexpectedly, the app marks the run as failed. Its folder is incomplete.
+
 ## Workflow
 
 ```mermaid
@@ -47,7 +49,7 @@ flowchart LR
 | --- | --- |
 | Header | RV mark, descriptor, version, **interface language** (EN/ES/FR, applies at once) |
 | 1. Case folder | path field, **Browse…** (Windows), drag and drop of the folder; shows case id, registered items, case jurisdiction and the output folder `<CASE>\runs\rv-report\<RUN-ID>` |
-| 2. Report | structure (as the case / Colombia / France), report language (EN, ES, FR, all), expert name and identification, mandate file (checked at once: UTF-8, ≤ 64 KiB), tool filters, 1–2 hash algorithms, **Final version** |
+| 2. Report | structure (as the case / Colombia / France), report language (EN, ES, FR, all), expert name and identification, mandate file (checked at once: UTF-8, ≤ 64 KiB), tool filters, 1–2 hash algorithms, **Final version**. Choosing another case clears the mandate and unticks **Final version**, with a notice |
 | 3. Trust | trusted timestamp + TSA URL, signing certificate (.p12/.pfx) and password (memory only) |
 | 4. Section preview | **Preview** verifies the case and every run without writing anything; counts (verified, excluded, quoted, not examined) and the section list with its text, from the report's own view model |
 | Run | **Generate report** / Cancel, progress by runs, elapsed time, result counts, Open report, Open log folder, warnings (excluded runs) |

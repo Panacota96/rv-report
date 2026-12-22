@@ -263,6 +263,8 @@
     "sign_pass": "Certificate password",
     "start": "Generate report",
     "cancel": "Cancel",
+    "case_reset": "The case folder changed: the final sign-off and the mandate were cleared. Set them again for this case.",
+    "drop_ignored_running": "Drop ignored because a run is in progress.",
     "cancelling": "Cancelling: finishing the current file, then writing partial reports…",
     "files": "files",
     "elapsed": "Elapsed",
@@ -275,6 +277,7 @@
     "findings": "findings",
     "open_report": "Open report",
     "open_logs": "Open log folder",
+    "worker_interrupted": "The worker stopped unexpectedly. The run folder is incomplete.",
     "warnings": "Warnings",
     "lang_all": "All three (EN + ES + FR)",
     "case_dir": "Case folder",
@@ -577,6 +580,7 @@
       "guide": "Full guide (English)",
       "guide_file": "quick-guide.md",
       "guide_open": "Open the guide",
+      "guide_launch_failed": "Could not launch the guide viewer.",
       "guide_missing": "Not found next to this program (portable copy or developer build): see docs/quick-guide.md in the release zip or the repository.",
       "escape": "Escape also closes this panel."
     },
@@ -647,7 +651,7 @@
           "validation": ""
         },
         "mandate": {
-          "meaning": "Quotes the mandate in the report and records its SHA-256 in the audit log.",
+          "meaning": "Quotes the mandate in the report and records its SHA-256 in the audit log. Choosing another case clears it.",
           "input": "Enter a UTF-8 text file path or use the file picker.",
           "required": "no",
           "default": "Empty",
@@ -724,7 +728,7 @@
           "validation": "The only selected box and any third choice are locked."
         },
         "final": {
-          "meaning": "Records the examiner's sign-off and marks the report final. PDF signing uses the certificate setting.",
+          "meaning": "Records the examiner's sign-off and marks the report final. PDF signing uses the certificate setting. Choosing another case unticks it.",
           "input": "Tick after reviewing the draft.",
           "required": "no",
           "default": "Unticked (draft)",
@@ -745,7 +749,7 @@
           "validation": "Unavailable while Trusted timestamp is off. An empty or invalid URL causes the request to fail and be recorded as pending."
         },
         "sign_cert": {
-          "meaning": "Signs generated PDFs using the selected certificate and private key.",
+          "meaning": "Signs generated PDFs using the selected certificate and private key. The file must contain an RSA private key.",
           "input": "Enter a PKCS#12 (.p12/.pfx) file path or use the file picker.",
           "required": "no",
           "default": "Empty",

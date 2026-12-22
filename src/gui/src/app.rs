@@ -6,7 +6,7 @@ use crate::help_fields::SCREENS;
 use crate::state::{GuiState, LANG_CHOICES, Phase};
 use eframe::egui;
 use rv_report_core::{Event, HashAlgo, RunSummary, TOOL_VERSION};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
@@ -31,6 +31,8 @@ pub struct ReportApp {
     pub state: GuiState,
     help: Help,
     rx: Option<Receiver<Msg>>,
+    /// `RunFinished`, held back until the worker's result arrives: the window stays locked until then.
+    final_event: Option<Event>,
     cancel: Arc<AtomicBool>,
     started: Option<Instant>,
     pub notice: Option<String>,
@@ -73,6 +75,7 @@ impl ReportApp {
             state,
             help: Help::new(|lang| rv_report_core::i18n::catalog(lang).root(), SCREENS),
             rx: None,
+            final_event: None,
             cancel: Arc::new(AtomicBool::new(false)),
             started: None,
             notice: None,
@@ -152,8 +155,28 @@ impl ReportApp {
     fn drain(&mut self) {
         let Some(rx) = &self.rx else { return };
         let mut finished = false;
-        while let Ok(m) = rx.try_recv() {
+        loop {
+            let m = match rx.try_recv() {
+                Ok(m) => m,
+                Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    if let Some(e) = self.final_event.take() {
+                        self.state.apply(&e);
+                    }
+                    if !finished {
+                        self.state.fail(self.state.tr("worker_interrupted"));
+                        finished = true;
+                    }
+                    break;
+                }
+            };
+            if matches!(m, Msg::Done(_))
+                && let Some(e) = self.final_event.take()
+            {
+                self.state.apply(&e);
+            }
             match m {
+                Msg::Event(e @ Event::RunFinished { .. }) => self.final_event = Some(e),
                 Msg::Event(e) => {
                     if let Event::Timestamp { status, reason, .. } = &e
                         && status != "ok"
@@ -175,6 +198,14 @@ impl ReportApp {
             self.rx = None;
             self.started = None;
             self.state.refresh_case();
+            // Folders can be dropped again: the refusal no longer applies.
+            if self.notice.as_ref().is_some_and(|n| {
+                ["en", "es", "fr"]
+                    .iter()
+                    .any(|l| *n == rv_report_core::i18n::catalog(l).ui("drop_ignored_running"))
+            }) {
+                self.notice = None;
+            }
         }
     }
 
@@ -289,6 +320,18 @@ impl ReportApp {
         ui.label(egui::RichText::new(text).color(CYAN).strong().size(15.0));
     }
 
+    /// Applies the case folder field; the mandate field follows (a new case starts without a mandate).
+    fn change_case(&mut self) {
+        let before = self.state.case_dir.clone();
+        let had_values = self.state.final_report || !self.state.mandate.is_empty();
+        self.state.set_case_dir(&self.case_entry.clone());
+        if !before.is_empty() && before != self.state.case_dir {
+            // Also removes a notice that belonged to the previous case.
+            self.notice = had_values.then(|| self.state.tr("case_reset"));
+        }
+        self.mandate_entry = self.state.mandate.clone();
+    }
+
     fn case_section(&mut self, ui: &mut egui::Ui, enabled: bool) {
         Self::section_title(ui, self.help.field_label("main", "case_dir"));
         ui.label(self.state.tr("case_help"));
@@ -301,7 +344,7 @@ impl ReportApp {
                 );
                 let r = self.help.field_tip(r, "main", "case_dir");
                 if r.lost_focus() {
-                    self.state.set_case_dir(&self.case_entry.clone());
+                    self.change_case();
                 }
                 #[cfg(windows)]
                 {
@@ -310,23 +353,25 @@ impl ReportApp {
                         && let Some(d) = rfd::FileDialog::new().pick_folder()
                     {
                         self.case_entry = d.display().to_string();
-                        self.state.set_case_dir(&self.case_entry.clone());
+                        self.change_case();
                     }
                 }
             });
         });
         // Drag and drop of a case folder onto the window.
-        let dropped: Vec<PathBuf> = ui.ctx().input(|i| {
+        let any_drop = ui.ctx().input(|i| !i.raw.dropped_files.is_empty());
+        if any_drop && !enabled {
+            // Refused whatever it is: nothing dropped during a run is looked at.
+            self.notice = Some(self.state.tr("drop_ignored_running"));
+        } else if let Some(d) = ui.ctx().input(|i| {
             i.raw
                 .dropped_files
                 .iter()
                 .map(|f| f.path().to_path_buf())
-                .filter(|p| p.is_dir())
-                .collect()
-        });
-        if enabled && let Some(d) = dropped.into_iter().next() {
+                .find(|p| p.is_dir())
+        }) {
             self.case_entry = d.display().to_string();
-            self.state.set_case_dir(&self.case_entry.clone());
+            self.change_case();
         }
         if let Some(s) = &self.state.case_summary {
             ui.label(
@@ -779,7 +824,8 @@ impl ReportApp {
             self.themed = true;
         }
         self.drain();
-        if self.state.is_running() {
+        if self.rx.is_some() {
+            // Keep polling through RunFinished until Done or disconnect.
             ui.ctx().request_repaint_after(Duration::from_millis(200));
         }
         egui::CentralPanel::default().show(ui, |ui| {
@@ -810,6 +856,178 @@ impl eframe::App for ReportApp {
 mod tests {
     use super::*;
     use crate::launch::parse_launch_args;
+    use std::path::PathBuf;
+
+    #[test]
+    fn another_case_never_shows_the_previous_run() {
+        let other = tempfile::tempdir().unwrap();
+        let mut app = ReportApp::new();
+        app.state.case_dir = "case-a".into();
+        app.state.apply(&Event::RunFinished {
+            items: 1,
+            bytes: 1,
+            errors: 0,
+            elapsed_ms: 1,
+            high: 0,
+            medium: 0,
+            low: 0,
+            info: 0,
+            report_dir: "a/reports/R".into(),
+            log_dir: "a/logs/R".into(),
+            cancelled: false,
+        });
+        app.state.warnings.push("from case A".into());
+        app.state.set_final(true);
+        app.state.mandate = "a/mandate.txt".into();
+        app.mandate_entry = "a/mandate.txt".into();
+        assert!(app.state.outcome.is_some());
+        app.case_entry = other.path().display().to_string();
+        app.change_case();
+        assert!(!app.state.final_report && app.state.mandate.is_empty());
+        assert!(app.mandate_entry.is_empty());
+        assert_eq!(app.notice, Some(app.state.tr("case_reset")));
+        assert!(app.state.outcome.is_none() && app.state.warnings.is_empty());
+        assert!(matches!(app.state.phase, crate::state::Phase::Idle));
+    }
+
+    #[test]
+    fn values_set_before_the_first_case_are_kept() {
+        let case = tempfile::tempdir().unwrap();
+        let mut app = ReportApp::new();
+        app.state.set_final(true);
+        app.state.mandate = "a/mandate.txt".into();
+        app.case_entry = case.path().display().to_string();
+        app.change_case();
+        assert!(app.state.final_report && app.state.mandate == "a/mandate.txt");
+        assert_eq!(app.notice, None);
+    }
+
+    #[test]
+    fn the_window_stays_locked_until_the_result_arrives() {
+        for delivered in [true, false] {
+            let mut app = ReportApp::new();
+            app.state.phase = crate::state::Phase::Running;
+            let (tx, rx) = channel();
+            app.rx = Some(rx);
+            tx.send(Msg::Event(Event::RunFinished {
+                items: 4,
+                bytes: 400,
+                errors: 0,
+                elapsed_ms: 8000,
+                high: 0,
+                medium: 0,
+                low: 0,
+                info: 0,
+                report_dir: "out/reports/R".into(),
+                log_dir: "out/logs/R".into(),
+                cancelled: false,
+            }))
+            .unwrap();
+            app.drain();
+            assert!(app.state.is_running() && !app.state.can_start() && app.rx.is_some());
+            if delivered {
+                tx.send(Msg::Done(Ok(RunSummary::default()))).unwrap();
+            }
+            drop(tx);
+            app.drain();
+            assert!(!app.state.is_running() && app.rx.is_none());
+            assert_eq!(
+                matches!(app.state.phase, crate::state::Phase::Failed(_)),
+                !delivered
+            );
+        }
+    }
+
+    #[test]
+    fn a_drop_during_a_run_changes_nothing_and_says_so() {
+        #[derive(Debug)]
+        struct DropFile(PathBuf);
+        impl egui::DroppedFile for DropFile {
+            fn path(&self) -> &std::path::Path {
+                &self.0
+            }
+
+            fn bytes(&self) -> Result<Vec<u8>, String> {
+                unreachable!("drops use only the path")
+            }
+        }
+
+        let first = tempfile::tempdir().unwrap();
+        let second = tempfile::tempdir().unwrap();
+        for lang in ["en", "es", "fr"] {
+            let mut app = ReportApp::new();
+            app.state.ui_lang = lang.into();
+            let ctx = egui::Context::default();
+            let drop_file = |app: &mut ReportApp, path: &std::path::Path| {
+                let raw = egui::RawInput {
+                    dropped_files: vec![std::sync::Arc::new(DropFile(path.into()))],
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(raw, |ui| app.draw(ui));
+                out.textures_delta.clear();
+            };
+            let shown = first.path().display().to_string();
+            drop_file(&mut app, first.path());
+            assert_eq!(app.state.case_dir, shown);
+            app.state.phase = crate::state::Phase::Running;
+            drop_file(&mut app, second.path());
+            assert_eq!(app.state.case_dir, shown);
+            let message = app.state.tr("drop_ignored_running");
+            assert_ne!(message, "drop_ignored_running");
+            assert_eq!(app.notice.as_ref(), Some(&message));
+            app.notice = None;
+            drop_file(&mut app, std::path::Path::new("not-a-folder.txt"));
+            assert_eq!(app.notice.as_ref(), Some(&message));
+            // The refusal disappears with the run, also when the language changed meanwhile.
+            app.state.ui_lang = if lang == "en" { "fr" } else { "en" }.into();
+            let (tx, rx) = channel();
+            app.rx = Some(rx);
+            tx.send(Msg::Done(Err("stopped".into()))).unwrap();
+            app.drain();
+            assert_eq!(app.notice, None);
+        }
+    }
+
+    #[test]
+    fn silent_disconnect_drains_then_fails() {
+        let mut app = ReportApp::new();
+        app.state.start();
+        app.started = Some(Instant::now());
+        let (tx, rx) = channel();
+        app.rx = Some(rx);
+        app.drain();
+        assert!(app.state.is_running());
+        tx.send(Msg::Event(Event::ItemStarted {
+            index: 1,
+            path: "queued".into(),
+            size: 1,
+        }))
+        .unwrap();
+        drop(tx);
+        app.drain();
+        assert_eq!(app.state.current_item, "queued");
+        let message = app.state.tr("worker_interrupted");
+        assert_ne!(message, "worker_interrupted");
+        assert!(matches!(&app.state.phase, Phase::Failed(m) if *m == message));
+        assert!(app.rx.is_none() && app.started.is_none());
+    }
+
+    #[test]
+    fn done_before_disconnect_keeps_results() {
+        let mut app = ReportApp::new();
+        app.state.start();
+        let (tx, rx) = channel();
+        app.rx = Some(rx);
+        tx.send(Msg::Done(Ok(RunSummary {
+            run_id: "completed".into(),
+            ..Default::default()
+        })))
+        .unwrap();
+        drop(tx);
+        app.drain();
+        assert!(app.rx.is_none());
+        assert!(!matches!(app.state.phase, Phase::Failed(_)));
+    }
 
     fn launch(args: &[&str]) -> ReportApp {
         ReportApp::from_launch(parse_launch_args(args.iter().map(std::ffi::OsString::from)))

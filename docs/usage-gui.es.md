@@ -32,6 +32,8 @@ flowchart LR
     D --> T["texto al pasar el ratón y * en<br/>los campos obligatorios"]
 ```
 
+Durante una ejecución, la ventana ignora las carpetas que se suelten en ella y muestra un aviso. Si el proceso de trabajo se detiene de forma inesperada, la aplicación marca la ejecución como fallida. Su carpeta está incompleta.
+
 ## Flujo de trabajo
 
 ```mermaid
@@ -50,7 +52,7 @@ flowchart LR
 | --- | --- |
 | Cabecera | Marca RV, descriptor, versión, **Idioma de la interfaz** (EN/ES/FR, se aplica al instante) |
 | 1. Carpeta del caso | campo de ruta, **Examinar…** (Windows), arrastrar y soltar la carpeta; muestra el id del caso, los elementos registrados, la jurisdicción del caso y la carpeta de salida `<CASE>\runs\rv-report\<RUN-ID>` |
-| 2. Dictamen | estructura (según el caso / Colombia / Francia), idioma de los informes (EN, ES, FR, los tres), nombre e identificación del perito, archivo de mandato (comprobado al instante: UTF-8, ≤ 64 KiB), filtros de herramientas, 1–2 algoritmos de hash, **Versión final** |
+| 2. Dictamen | estructura (según el caso / Colombia / Francia), idioma de los informes (EN, ES, FR, los tres), nombre e identificación del perito, archivo de mandato (comprobado al instante: UTF-8, ≤ 64 KiB), filtros de herramientas, 1–2 algoritmos de hash, **Versión final**. Al elegir otro caso se borra el mandato y se desmarca **Versión final**, con un aviso |
 | 3. Confianza | sello de tiempo confiable + URL de la TSA, certificado de firma (.p12/.pfx) y contraseña (solo en memoria) |
 | 4. Vista previa por secciones | **Vista previa** verifica el caso y cada ejecución sin escribir nada; conteos (verificadas, excluidas, citados, no examinados) y la lista de secciones con su texto, desde el propio modelo de vista del dictamen |
 | Ejecución | **Generar dictamen** / Cancelar, progreso por ejecuciones, tiempo transcurrido, conteos del resultado, Abrir dictamen, Abrir carpeta de logs, advertencias (ejecuciones excluidas) |

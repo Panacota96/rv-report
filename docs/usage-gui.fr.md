@@ -32,6 +32,8 @@ flowchart LR
     D --> T["texte au survol et * sur<br/>les champs obligatoires"]
 ```
 
+Pendant une exécution, la fenêtre ignore les dossiers déposés et affiche un avis. Si le traitement s'arrête de façon inattendue, l'application marque l'exécution comme échouée. Son dossier est incomplet.
+
 ## Déroulement
 
 ```mermaid
@@ -50,7 +52,7 @@ flowchart LR
 | --- | --- |
 | En-tête | Marque RV, descripteur, version, **Langue de l'interface** (EN/ES/FR, appliquée aussitôt) |
 | 1. Dossier de l'affaire | champ de chemin, **Parcourir…** (Windows), glisser-déposer du dossier ; affiche l'identifiant de l'affaire, les éléments enregistrés, la juridiction de l'affaire et le dossier de sortie `<CASE>\runs\rv-report\<RUN-ID>` |
-| 2. Rapport | structure (comme l'affaire / Colombie / France), langue des rapports (EN, ES, FR, les trois), nom et identification de l'expert, fichier de mission (contrôlé aussitôt : UTF-8, ≤ 64 Kio), filtres d'outils, 1–2 algorithmes d'empreinte, **Version finale** |
+| 2. Rapport | structure (comme l'affaire / Colombie / France), langue des rapports (EN, ES, FR, les trois), nom et identification de l'expert, fichier de mission (contrôlé aussitôt : UTF-8, ≤ 64 Kio), filtres d'outils, 1–2 algorithmes d'empreinte, **Version finale**. Choisir une autre affaire efface la mission et décoche **Version finale**, avec un avis |
 | 3. Confiance | horodatage + URL de la TSA, certificat de signature (.p12/.pfx) et mot de passe (en mémoire seulement) |
 | 4. Aperçu par section | **Aperçu** vérifie l'affaire et chaque exécution sans rien écrire ; décomptes (vérifiées, écartées, cités, non examinés) et la liste des sections avec leur texte, depuis le modèle de vue du rapport lui-même |
 | Exécution | **Générer le rapport** / Annuler, progression par exécutions, temps écoulé, décomptes du résultat, Ouvrir le rapport, Ouvrir le dossier des journaux, avertissements (exécutions écartées) |

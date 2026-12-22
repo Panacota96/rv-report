@@ -178,6 +178,7 @@ impl GuiState {
         if self.case_dir == path {
             return;
         }
+        let another = !self.case_dir.is_empty();
         self.case_dir = path.clone();
         self.note(
             "ui_case_dir_changed",
@@ -185,6 +186,23 @@ impl GuiState {
         );
         self.preview = None;
         self.preview_error = None;
+        if another {
+            // The sign-off and the mandate belong to one case: both are chosen again (and audited) for the next.
+            self.set_final(false);
+            if !self.mandate.is_empty() {
+                self.mandate.clear();
+                self.note(
+                    "ui_mandate_changed",
+                    json!({"path": Value::Null, "sha256": Value::Null, "reason": "case changed"}),
+                );
+            }
+        }
+        // The previous case's run must never be shown under the new case.
+        self.phase = Phase::Idle;
+        self.progress = Progress::default();
+        self.current_item.clear();
+        self.warnings.clear();
+        self.outcome = None;
         self.refresh_case();
     }
 

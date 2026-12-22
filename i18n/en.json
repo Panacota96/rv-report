@@ -263,6 +263,7 @@
     "sign_pass": "Certificate password",
     "start": "Generate report",
     "cancel": "Cancel",
+    "case_reset": "The case folder changed: the final sign-off and the mandate were cleared. Set them again for this case.",
     "drop_ignored_running": "Drop ignored because a run is in progress.",
     "cancelling": "Cancelling: finishing the current file, then writing partial reports…",
     "files": "files",
@@ -650,7 +651,7 @@
           "validation": ""
         },
         "mandate": {
-          "meaning": "Quotes the mandate in the report and records its SHA-256 in the audit log.",
+          "meaning": "Quotes the mandate in the report and records its SHA-256 in the audit log. Choosing another case clears it.",
           "input": "Enter a UTF-8 text file path or use the file picker.",
           "required": "no",
           "default": "Empty",
@@ -727,7 +728,7 @@
           "validation": "The only selected box and any third choice are locked."
         },
         "final": {
-          "meaning": "Records the examiner's sign-off and marks the report final. PDF signing uses the certificate setting.",
+          "meaning": "Records the examiner's sign-off and marks the report final. PDF signing uses the certificate setting. Choosing another case unticks it.",
           "input": "Tick after reviewing the draft.",
           "required": "no",
           "default": "Unticked (draft)",

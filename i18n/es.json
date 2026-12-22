@@ -263,6 +263,7 @@
     "sign_pass": "Contraseña del certificado",
     "start": "Generar dictamen",
     "cancel": "Cancelar",
+    "case_reset": "La carpeta del caso cambió: se borraron la aprobación final y el mandato. Indíquelos de nuevo para este caso.",
     "drop_ignored_running": "Se ignoró lo que soltó porque hay una ejecución en curso.",
     "cancelling": "Cancelando: se termina el archivo actual y se escriben informes parciales…",
     "files": "archivos",
@@ -650,7 +651,7 @@
           "validation": ""
         },
         "mandate": {
-          "meaning": "Cita el mandato en el dictamen y registra su SHA-256 en el log de auditoría.",
+          "meaning": "Cita el mandato en el dictamen y registra su SHA-256 en el log de auditoría. Al elegir otro caso, se borra.",
           "input": "Introduzca la ruta de un archivo de texto UTF-8 o use el selector de archivos.",
           "required": "no",
           "default": "Vacío",
@@ -727,7 +728,7 @@
           "validation": "Se bloquean la única casilla marcada y cualquier tercera opción."
         },
         "final": {
-          "meaning": "Registra la aprobación del perito y marca el dictamen como final. La firma de PDF usa el certificado configurado.",
+          "meaning": "Registra la aprobación del perito y marca el dictamen como final. La firma de PDF usa el certificado configurado. Al elegir otro caso, se desmarca.",
           "input": "Marque después de revisar el borrador.",
           "required": "no",
           "default": "Sin marcar (borrador)",

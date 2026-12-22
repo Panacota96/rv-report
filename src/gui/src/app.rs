@@ -322,7 +322,13 @@ impl ReportApp {
 
     /// Applies the case folder field; the mandate field follows (a new case starts without a mandate).
     fn change_case(&mut self) {
+        let before = self.state.case_dir.clone();
+        let had_values = self.state.final_report || !self.state.mandate.is_empty();
         self.state.set_case_dir(&self.case_entry.clone());
+        if !before.is_empty() && before != self.state.case_dir {
+            // Also removes a notice that belonged to the previous case.
+            self.notice = had_values.then(|| self.state.tr("case_reset"));
+        }
         self.mandate_entry = self.state.mandate.clone();
     }
 
@@ -879,8 +885,21 @@ mod tests {
         app.change_case();
         assert!(!app.state.final_report && app.state.mandate.is_empty());
         assert!(app.mandate_entry.is_empty());
+        assert_eq!(app.notice, Some(app.state.tr("case_reset")));
         assert!(app.state.outcome.is_none() && app.state.warnings.is_empty());
         assert!(matches!(app.state.phase, crate::state::Phase::Idle));
+    }
+
+    #[test]
+    fn values_set_before_the_first_case_are_kept() {
+        let case = tempfile::tempdir().unwrap();
+        let mut app = ReportApp::new();
+        app.state.set_final(true);
+        app.state.mandate = "a/mandate.txt".into();
+        app.case_entry = case.path().display().to_string();
+        app.change_case();
+        assert!(app.state.final_report && app.state.mandate == "a/mandate.txt");
+        assert_eq!(app.notice, None);
     }
 
     #[test]

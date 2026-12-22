@@ -263,6 +263,7 @@
     "sign_pass": "Mot de passe du certificat",
     "start": "Générer le rapport",
     "cancel": "Annuler",
+    "case_reset": "Le dossier de l'affaire a changé : la validation finale et la mission ont été effacées. Indiquez-les de nouveau pour cette affaire.",
     "drop_ignored_running": "Dépôt ignoré : une exécution est en cours.",
     "cancelling": "Annulation : fin du fichier en cours, puis écriture des rapports partiels…",
     "files": "fichiers",
@@ -650,7 +651,7 @@
           "validation": ""
         },
         "mandate": {
-          "meaning": "Cite la mission dans le rapport et inscrit son SHA-256 au journal d'audit.",
+          "meaning": "Cite la mission dans le rapport et inscrit son SHA-256 au journal d'audit. Choisir une autre affaire efface ce champ.",
           "input": "Saisissez le chemin d'un fichier texte UTF-8 ou utilisez le sélecteur de fichiers.",
           "required": "no",
           "default": "Vide",
@@ -727,7 +728,7 @@
           "validation": "La seule case cochée et tout troisième choix sont bloqués."
         },
         "final": {
-          "meaning": "Enregistre la validation de l'expert et marque le rapport comme final. La signature PDF utilise le certificat configuré.",
+          "meaning": "Enregistre la validation de l'expert et marque le rapport comme final. La signature PDF utilise le certificat configuré. Choisir une autre affaire décoche cette case.",
           "input": "Cochez après avoir relu le projet.",
           "required": "no",
           "default": "Non coché (projet)",

@@ -193,7 +193,7 @@ impl GuiState {
                 self.mandate.clear();
                 self.note(
                     "ui_mandate_changed",
-                    json!({"mandate": Value::Null, "reason": "case changed"}),
+                    json!({"path": Value::Null, "sha256": Value::Null, "reason": "case changed"}),
                 );
             }
         }

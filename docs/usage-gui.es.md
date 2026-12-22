@@ -32,6 +32,8 @@ flowchart LR
     D --> T["texto al pasar el ratón y * en<br/>los campos obligatorios"]
 ```
 
+Si el proceso de trabajo se detiene de forma inesperada, la aplicación marca la ejecución como fallida. Su carpeta está incompleta.
+
 ## Flujo de trabajo
 
 ```mermaid

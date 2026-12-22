@@ -275,6 +275,7 @@
     "findings": "findings",
     "open_report": "Open report",
     "open_logs": "Open log folder",
+    "worker_interrupted": "The worker stopped unexpectedly. The run folder is incomplete.",
     "warnings": "Warnings",
     "lang_all": "All three (EN + ES + FR)",
     "case_dir": "Case folder",
@@ -577,6 +578,7 @@
       "guide": "Full guide (English)",
       "guide_file": "quick-guide.md",
       "guide_open": "Open the guide",
+      "guide_launch_failed": "Could not launch the guide viewer.",
       "guide_missing": "Not found next to this program (portable copy or developer build): see docs/quick-guide.md in the release zip or the repository.",
       "escape": "Escape also closes this panel."
     },
@@ -745,7 +747,7 @@
           "validation": "Unavailable while Trusted timestamp is off. An empty or invalid URL causes the request to fail and be recorded as pending."
         },
         "sign_cert": {
-          "meaning": "Signs generated PDFs using the selected certificate and private key.",
+          "meaning": "Signs generated PDFs using the selected certificate and private key. The file must contain an RSA private key.",
           "input": "Enter a PKCS#12 (.p12/.pfx) file path or use the file picker.",
           "required": "no",
           "default": "Empty",

@@ -32,6 +32,8 @@ flowchart LR
     D --> T["texte au survol et * sur<br/>les champs obligatoires"]
 ```
 
+Si le traitement s'arrête de façon inattendue, l'application marque l'exécution comme échouée. Son dossier est incomplet.
+
 ## Déroulement
 
 ```mermaid

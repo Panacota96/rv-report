@@ -152,7 +152,18 @@ impl ReportApp {
     fn drain(&mut self) {
         let Some(rx) = &self.rx else { return };
         let mut finished = false;
-        while let Ok(m) = rx.try_recv() {
+        loop {
+            let m = match rx.try_recv() {
+                Ok(m) => m,
+                Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    if !finished {
+                        self.state.fail(self.state.tr("worker_interrupted"));
+                        finished = true;
+                    }
+                    break;
+                }
+            };
             match m {
                 Msg::Event(e) => {
                     if let Event::Timestamp { status, reason, .. } = &e
@@ -810,6 +821,45 @@ impl eframe::App for ReportApp {
 mod tests {
     use super::*;
     use crate::launch::parse_launch_args;
+
+    #[test]
+    fn silent_disconnect_drains_then_fails() {
+        let mut app = ReportApp::new();
+        app.state.start();
+        app.started = Some(Instant::now());
+        let (tx, rx) = channel();
+        app.rx = Some(rx);
+        app.drain();
+        assert!(app.state.is_running());
+        tx.send(Msg::Event(Event::ItemStarted {
+            index: 1,
+            path: "queued".into(),
+            size: 1,
+        }))
+        .unwrap();
+        drop(tx);
+        app.drain();
+        assert_eq!(app.state.current_item, "queued");
+        assert!(matches!(app.state.phase, Phase::Failed(_)));
+        assert!(app.rx.is_none() && app.started.is_none());
+    }
+
+    #[test]
+    fn done_before_disconnect_keeps_results() {
+        let mut app = ReportApp::new();
+        app.state.start();
+        let (tx, rx) = channel();
+        app.rx = Some(rx);
+        tx.send(Msg::Done(Ok(RunSummary {
+            run_id: "completed".into(),
+            ..Default::default()
+        })))
+        .unwrap();
+        drop(tx);
+        app.drain();
+        assert!(app.rx.is_none());
+        assert!(!matches!(app.state.phase, Phase::Failed(_)));
+    }
 
     fn launch(args: &[&str]) -> ReportApp {
         ReportApp::from_launch(parse_launch_args(args.iter().map(std::ffi::OsString::from)))

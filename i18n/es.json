@@ -275,6 +275,7 @@
     "findings": "hallazgos",
     "open_report": "Abrir dictamen",
     "open_logs": "Abrir carpeta de logs",
+    "worker_interrupted": "El proceso se detuvo de forma inesperada. La carpeta de la ejecución está incompleta.",
     "warnings": "Advertencias",
     "lang_all": "Los tres (EN + ES + FR)",
     "case_dir": "Carpeta del caso",
@@ -577,6 +578,7 @@
       "guide": "Guía completa (español)",
       "guide_file": "quick-guide.es.md",
       "guide_open": "Abrir la guía",
+      "guide_launch_failed": "No se pudo iniciar el visor de la guía.",
       "guide_missing": "No se encuentra junto a este programa (copia portátil o compilación de desarrollo): vea docs/quick-guide.es.md en el zip de la versión o en el repositorio.",
       "escape": "La tecla Escape también cierra este panel."
     },
@@ -745,7 +747,7 @@
           "validation": "No está disponible con Sello de tiempo confiable desactivado. Una URL vacía o no válida hace fallar la solicitud y esta queda pendiente."
         },
         "sign_cert": {
-          "meaning": "Firma los PDF generados con el certificado y la clave privada seleccionados.",
+          "meaning": "Firma los PDF generados con el certificado y la clave privada seleccionados. El archivo debe contener una clave privada RSA.",
           "input": "Introduzca la ruta de un archivo PKCS#12 (.p12/.pfx) o use el selector de archivos.",
           "required": "no",
           "default": "Vacío",

@@ -275,6 +275,7 @@
     "findings": "constatations",
     "open_report": "Ouvrir le rapport",
     "open_logs": "Ouvrir le dossier des journaux",
+    "worker_interrupted": "Le traitement s’est arrêté de manière inattendue. Le dossier d’exécution est incomplet.",
     "warnings": "Avertissements",
     "lang_all": "Les trois (EN + ES + FR)",
     "case_dir": "Dossier de l'affaire",
@@ -577,6 +578,7 @@
       "guide": "Guide complet (français)",
       "guide_file": "quick-guide.fr.md",
       "guide_open": "Ouvrir le guide",
+      "guide_launch_failed": "Impossible de lancer le lecteur du guide.",
       "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
       "escape": "La touche Échap ferme aussi ce panneau."
     },
@@ -745,7 +747,7 @@
           "validation": "Indisponible si Horodatage de confiance est désactivé. Une URL vide ou invalide fait échouer la demande, qui reste en attente."
         },
         "sign_cert": {
-          "meaning": "Signe les PDF générés avec le certificat et la clé privée sélectionnés.",
+          "meaning": "Signe les PDF générés avec le certificat et la clé privée sélectionnés. Le fichier doit contenir une clé privée RSA.",
           "input": "Saisissez le chemin d'un fichier PKCS#12 (.p12/.pfx) ou utilisez le sélecteur de fichiers.",
           "required": "no",
           "default": "Vide",

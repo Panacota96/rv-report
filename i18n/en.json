@@ -263,6 +263,7 @@
     "sign_pass": "Certificate password",
     "start": "Generate report",
     "cancel": "Cancel",
+    "drop_ignored_running": "Drop ignored because a run is in progress.",
     "cancelling": "Cancelling: finishing the current file, then writing partial reports…",
     "files": "files",
     "elapsed": "Elapsed",

@@ -263,6 +263,7 @@
     "sign_pass": "Contraseña del certificado",
     "start": "Generar dictamen",
     "cancel": "Cancelar",
+    "drop_ignored_running": "Se ignoró lo que soltó porque hay una ejecución en curso.",
     "cancelling": "Cancelando: se termina el archivo actual y se escriben informes parciales…",
     "files": "archivos",
     "elapsed": "Tiempo transcurrido",

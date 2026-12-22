@@ -29,7 +29,7 @@ flowchart LR
     D --> T["hover text and * on<br/>required fields"]
 ```
 
-If the worker stops unexpectedly, the app marks the run as failed. Its folder is incomplete.
+While a run is in progress the window ignores dropped folders and displays a notice. If the worker stops unexpectedly, the app marks the run as failed. Its folder is incomplete.
 
 ## Workflow
 

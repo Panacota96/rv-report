@@ -32,7 +32,7 @@ flowchart LR
     D --> T["texte au survol et * sur<br/>les champs obligatoires"]
 ```
 
-Si le traitement s'arrête de façon inattendue, l'application marque l'exécution comme échouée. Son dossier est incomplet.
+Pendant une exécution, la fenêtre ignore les dossiers déposés et affiche un avis. Si le traitement s'arrête de façon inattendue, l'application marque l'exécution comme échouée. Son dossier est incomplet.
 
 ## Déroulement
 

@@ -261,7 +261,7 @@ estadístico ni `run_finished`, escritos después ([theory.md B8](theory.md#b8-r
 | TSA accesible | `timestamp_obtained`; archivos `timestamp-NNNNN.tsr` y `.json` en la carpeta de logs; el informe estadístico muestra la hora | Verificar con OpenSSL (abajo) |
 | Sin conexión | `timestamp_pending`; la ejecución termina; advertencia en el informe estadístico y en la consola | Más tarde, en línea: `rv-report timestamp <log folder>` |
 | `--no-timestamp` / `RV_NO_TIMESTAMP=1` / GUI sin marcar | Ninguna solicitud | Use `rv-report timestamp` más tarde si hace falta |
-| Cadena rota | `rv-report timestamp` se niega (salida 3): no se añade ningún sello de tiempo a un log roto | Investigar; no reparar |
+| Cadena rota | `rv-report timestamp` se niega (salida 3): no se añade ningún sello de tiempo a un log con la cadena rota | Investigar; no reparar |
 
 `verify-log` comprueba el hash del token, que cubre la cabeza registrada y la firma CMS de la TSA
 (`TSA signature valid (signer: …)`). La cadena de certificados de la TSA solo se valida con `--tsa-ca`:

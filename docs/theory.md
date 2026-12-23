@@ -1,5 +1,7 @@
 # Theory of operation
 
+[Developer walkthrough](architecture.md#developer-walkthrough) · [Build and test](development.md)
+
 How RV Report turns the records of a Rakvor case folder into one expert report, written for two audiences:
 **Part A** in plain language for clients, lawyers and judges; **Part B** for examiners and opposing experts, with
 the rules taken from the code. Design decisions and their alternatives: [ADR 0002](adr/0002-scope.md).
@@ -73,6 +75,32 @@ they look for. It does **not** mean the evidence is authentic. Every tool and RV
 limitation.
 
 # Part B — For examiners and opposing experts
+
+## How to interpret a run record
+
+**Can the log be intact while a report has changed?** Yes. The log records a digest of the
+report. Editing a separate HTML file leaves that recorded value unchanged. [outputs.rs](../src/core/src/outputs.rs)
+checks the recorded path stays inside the run and uses [hash.rs](../src/core/src/hash.rs) to compare
+the current bytes with the recorded value. A missing file leaves nothing to compare. A mismatch
+establishes a discrepancy but cannot tell us who changed the file or why.
+
+**Which time and version should I cite?** [time.rs](../src/core/src/time.rs) formats run times.
+A machine clock can be wrong. Keep that time distinct from a time reported by a source and from any
+independently verified timestamp. Use [env.rs](../src/core/src/env.rs) to identify the environment
+of the run. [update.rs](../src/core/src/update.rs) can tell you a newer release is available today.
+That check cannot reconstruct which version generated an earlier result.
+
+**Where should I investigate a wording difference?** Start with the structured value and its
+parameters. [events.rs](../src/core/src/events.rs) defines what front-ends can receive during a run.
+[i18n.rs](../src/core/src/i18n.rs) provides localized wording. Compare the underlying values before
+treating different translations or progress messages as different observations.
+
+### Choosing the entry point
+
+The library also exposes the generic file inventory path through [input.rs](../src/core/src/input.rs)
+and [analyzer.rs](../src/core/src/analyzer.rs). For the case workflow, start in
+[run.rs](../src/core/src/run.rs) at `run_assemble`.
+A list of inventoried paths alone cannot tell you whether the originating runs passed verification.
 
 ## B1 Source map
 
@@ -343,7 +371,7 @@ sequenceDiagram
 and that entry `audit_entries` of the run has hash `audit_head`, with only `timestamp_obtained` allowed after it.
 It also warns about run folders the case log never announced. Editing either chain therefore breaks a link, and
 truncating a finished run's audit log is detected here (and by `verify-log` on that run, which finds the case log
-from the run folder's location, [B6](#b6-the-hash-chained-audit-log)).
+from the run folder's location, [B6](#b6-the-audit-hash-chain)).
 
 With `--rehash`, `verify-case` also re-hashes the evidence: every registry entry whose path is still a file is
 read once with the entry's own algorithms (at most two, standard order) and compared with the registry. A path

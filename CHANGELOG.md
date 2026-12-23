@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.4.1](https://github.com/Panacota96/rv-report/compare/v0.4.0...v0.4.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* report dead workers and failed guide launches ([#30](https://github.com/Panacota96/rv-report/issues/30)) ([e5f0813](https://github.com/Panacota96/rv-report/commit/e5f0813ae0742a144599e6b5a2eb2b39860e2756))
+
 ## [0.4.0](https://github.com/Panacota96/rv-report/compare/v0.3.4...v0.4.0) (2026-12-20)
 
 

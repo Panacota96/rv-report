@@ -261,7 +261,7 @@ chaque citation et chaque empreinte de rapport enregistrées avant lui (le rappo
 | TSA joignable | `timestamp_obtained` ; fichiers `timestamp-NNNNN.tsr` et `.json` dans le dossier des journaux ; le rapport statistique affiche l'heure | Vérifier avec OpenSSL (ci-dessous) |
 | Hors ligne | `timestamp_pending` ; l'exécution se termine ; avertissement dans le rapport statistique et la console | Plus tard, en ligne : `rv-report timestamp <log folder>` |
 | `--no-timestamp` / `RV_NO_TIMESTAMP=1` / GUI décochée | Aucune demande | Utilisez `rv-report timestamp` plus tard si nécessaire |
-| Chaîne cassée | `rv-report timestamp` refuse (sortie 3) : aucun horodatage n'est ajouté à un journal cassé | Enquêter ; ne pas réparer |
+| Chaîne cassée | `rv-report timestamp` refuse (sortie 3) : aucun horodatage n'est ajouté à un journal dont la chaîne est rompue | Enquêter ; ne pas réparer |
 
 `verify-log` contrôle l'empreinte du jeton, qu'il couvre la tête journalisée et la signature CMS de la TSA
 (`TSA signature valid (signer: …)`). La chaîne de certificats de la TSA n'est validée qu'avec `--tsa-ca` :

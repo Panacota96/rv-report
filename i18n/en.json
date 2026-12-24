@@ -170,6 +170,11 @@
       "shows": "The timeline run %{timeline_run} started before the %{tool} run %{run_id} finished, so it may not include that run's times.",
       "does_not_prove": "It does not show that the timeline is wrong; rebuild it with RV Timeline to include every run."
     },
+    "TIMELINE_SUMMARY_UNREADABLE": {
+      "title": "Timeline summary could not be read",
+      "shows": "The timeline run %{timeline_run} (rv-timeline %{version}) verified, but its statistics.json does not give every figure in a form this version of RV Report reads. The missing figures are shown as not read.",
+      "does_not_prove": "It does not show that the timeline has no events or signals. Open that run's own report, or assemble again with a newer RV Report."
+    },
     "UNKNOWN_TOOL": {
       "title": "Tool unknown to RV Report",
       "shows": "RV Report has no description of %{tool}; its verified findings are quoted as written, without a summary of its method.",
@@ -396,6 +401,8 @@
     "no_wording": "The tool's report gives no wording for this finding (code only).",
     "quote_note": "[EN], [ES] or [FR] before a title: the tool wrote this finding only in that language; RV Report does not translate it. Re-run the tool with the report language to obtain its own wording.",
     "no_timeline": "No verified RV Timeline run in this case: no timeline is included.",
+    "timeline_not_read": "The summary of this timeline run could not be read completely. A figure marked “could not be read” is unknown, not zero: see that run's own report.",
+    "not_read": "could not be read",
     "timeline_runs": "%{verified} verified, %{excluded} excluded",
     "timeline_signals_note": "The timeline orders the times the tools recorded; its signals compare sources and never conclude.",
     "no_printed_limitation": "no printed wording could be read from the run's report",

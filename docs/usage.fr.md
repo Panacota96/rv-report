@@ -229,6 +229,7 @@ pas conclure » est l'excès à éviter dans un rapport. Le texte exact imprimé
 | `RUN_EXCLUDED` (medium) | Le motif dans l'annexe (`chain_broken`, `digest_mismatch`, `not_finished`, …) ; `verify-log` sur cette exécution ; refaire l'exécution sur une copie vérifiée | Que les scellés ou l'expert aient mal fait quoi que ce soit |
 | `REGISTRY_MISMATCH_REPORTED` (high) | Le constat `EVIDENCE_HASH_MISMATCH_WITH_CASE` de l'exécution citée ; `verify-case --rehash` ; stockage et transferts depuis l'enregistrement | Quelle copie est l'originale, ou que quelqu'un l'ait modifiée |
 | `ITEM_NOT_EXAMINED` (low) | Si la mission couvre l'élément ; lancer l'outil d'analyse adapté | Que l'élément soit suspect |
+| `TIMELINE_SUMMARY_UNREADABLE` (medium) | Le rapport de cette chronologie ; réassembler avec une version plus récente de RV Report | Que la chronologie soit sans événement ni signal |
 | `TIMELINE_PREDATES_RUNS` (low) | Reconstruire la chronologie avec RV Timeline, puis réassembler | Que la chronologie soit fausse |
 | `TRANSLATION_UNAVAILABLE` (info) | Relancer cet outil avec le `--lang` du rapport | Un changement de résultat |
 | `UNKNOWN_TOOL` / `TIMELINE_ABSENT` / `JURISDICTION_DIFFERS_FROM_CASE` (info) | La documentation de cet outil / si une chronologie est nécessaire / la structure voulue | Quoi que ce soit sur les scellés |

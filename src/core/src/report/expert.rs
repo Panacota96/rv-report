@@ -401,17 +401,18 @@ fn timeline_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
     match &r.timeline {
         None => b.push(note(x(c, "no_timeline"))),
         Some(t) => {
-            let sev = ["high", "medium", "low", "info"]
-                .iter()
-                .map(|k| {
-                    format!(
-                        "{} {}",
-                        c.severity(k),
-                        t.signals_by_severity.get(*k).copied().unwrap_or(0)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(" · ");
+            let unread = || x(c, "not_read");
+            let count = |n: Option<u64>| n.map_or_else(unread, |n| n.to_string());
+            let sev = t.signals_by_severity.as_ref().map_or_else(unread, |by| {
+                ["high", "medium", "low", "info"]
+                    .iter()
+                    .map(|k| format!("{} {}", c.severity(k), by.get(*k).copied().unwrap_or(0)))
+                    .collect::<Vec<_>>()
+                    .join(" · ")
+            });
+            if !t.complete() {
+                b.push(note(x(c, "timeline_not_read")));
+            }
             let mut rows = vec![
                 (
                     x(c, "labels.timeline_run"),
@@ -419,26 +420,29 @@ fn timeline_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
                 ),
                 (x(c, "labels.started"), or_dash(&t.started_utc)),
                 (x(c, "labels.finished"), or_dash(&t.finished_utc)),
-                (x(c, "labels.events"), t.events.to_string()),
+                (x(c, "labels.events"), count(t.events)),
                 (
                     x(c, "labels.timeline_runs"),
                     xf(
                         c,
                         "timeline_runs",
                         &[
-                            ("verified", t.runs_verified.to_string()),
-                            ("excluded", t.runs_excluded.to_string()),
+                            ("verified", count(t.runs_verified)),
+                            ("excluded", count(t.runs_excluded)),
                         ],
                     ),
                 ),
-                (x(c, "labels.zone_unknown"), t.zone_unknown.to_string()),
-                (x(c, "labels.display_zone"), t.display_zone.clone()),
+                (x(c, "labels.zone_unknown"), count(t.zone_unknown)),
+                (
+                    x(c, "labels.display_zone"),
+                    t.display_zone.clone().unwrap_or_else(unread),
+                ),
                 (x(c, "labels.signals"), sev),
             ];
-            if !t.signals_by_code.is_empty() {
+            if let Some(codes) = t.signals_by_code.as_ref().filter(|m| !m.is_empty()) {
                 rows.push((
                     x(c, "labels.signal_codes"),
-                    t.signals_by_code
+                    codes
                         .iter()
                         .map(|(k, v)| format!("{k} ×{v}"))
                         .collect::<Vec<_>>()

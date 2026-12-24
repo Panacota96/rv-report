@@ -229,6 +229,7 @@ concluir" es el exceso que hay que evitar en un dictamen. El texto exacto impres
 | `RUN_EXCLUDED` (medium) | El motivo en el anexo (`chain_broken`, `digest_mismatch`, `not_finished`, …); `verify-log` sobre esa ejecución; repetir la ejecución sobre una copia verificada | Que la evidencia o el perito hicieran algo mal |
 | `REGISTRY_MISMATCH_REPORTED` (high) | El hallazgo `EVIDENCE_HASH_MISMATCH_WITH_CASE` de la ejecución citada; `verify-case --rehash`; almacenamiento y transferencias desde el ingreso | Qué copia es la original, o que alguien la alterara |
 | `ITEM_NOT_EXAMINED` (low) | Si el mandato cubre el elemento; ejecutar la herramienta de análisis adecuada | Que el elemento sea sospechoso |
+| `TIMELINE_SUMMARY_UNREADABLE` (medium) | El informe de esa línea de tiempo; volver a componer con una versión más reciente de RV Report | Que la línea de tiempo carezca de eventos o señales |
 | `TIMELINE_PREDATES_RUNS` (low) | Reconstruir la línea de tiempo con RV Timeline y volver a componer | Que la línea de tiempo sea errónea |
 | `TRANSLATION_UNAVAILABLE` (info) | Volver a ejecutar esa herramienta con el `--lang` del dictamen | Ningún cambio de resultado |
 | `UNKNOWN_TOOL` / `TIMELINE_ABSENT` / `JURISDICTION_DIFFERS_FROM_CASE` (info) | La documentación de esa herramienta / si hace falta una línea de tiempo / la estructura que quiere | Nada sobre la evidencia |

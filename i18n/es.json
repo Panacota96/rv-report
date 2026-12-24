@@ -170,6 +170,11 @@
       "shows": "La línea de tiempo %{timeline_run} empezó antes de que terminara la ejecución %{run_id} de %{tool}, por lo que puede no incluir sus instantes.",
       "does_not_prove": "No muestra que la línea de tiempo sea errónea; reconstrúyala con RV Timeline para incluir todas las ejecuciones."
     },
+    "TIMELINE_SUMMARY_UNREADABLE": {
+      "title": "No se pudo leer el resumen de la línea de tiempo",
+      "shows": "La línea de tiempo %{timeline_run} (rv-timeline %{version}) se verificó, pero su statistics.json no da todas las cifras en una forma que esta versión de RV Report lea. Las cifras que faltan aparecen como no leídas.",
+      "does_not_prove": "No muestra que la línea de tiempo carezca de eventos o señales. Abra el informe de esa ejecución, o vuelva a componer con una versión más reciente de RV Report."
+    },
     "UNKNOWN_TOOL": {
       "title": "Herramienta desconocida para RV Report",
       "shows": "RV Report no tiene descripción de %{tool}; sus hallazgos verificados se citan tal como están, sin resumen de su método.",
@@ -396,6 +401,8 @@
     "no_wording": "El informe de la herramienta no da redacción para este hallazgo (solo el código).",
     "quote_note": "[EN], [ES] o [FR] antes de un título: la herramienta escribió este hallazgo solo en ese idioma; RV Report no lo traduce. Vuelva a ejecutar la herramienta con el idioma del dictamen para obtener su propia redacción.",
     "no_timeline": "No hay ninguna ejecución verificada de RV Timeline en este caso: no se incluye línea de tiempo.",
+    "timeline_not_read": "El resumen de esta línea de tiempo no se pudo leer por completo. Una cifra marcada «no se pudo leer» es desconocida, no cero: consulte el informe de esa ejecución.",
+    "not_read": "no se pudo leer",
     "timeline_runs": "%{verified} verificadas, %{excluded} excluidas",
     "timeline_signals_note": "La línea de tiempo ordena los instantes que registraron las herramientas; sus señales comparan fuentes y nunca concluyen.",
     "no_printed_limitation": "no se pudo leer la redacción impresa en el informe de la ejecución",

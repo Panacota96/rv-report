@@ -156,6 +156,7 @@ of a quoted non-timeline run (both parsed with `jiff::Timestamp`).
 | `RUN_EXCLUDED` | medium | a run failed verification (one per run) |
 | `REGISTRY_MISMATCH_REPORTED` | high | a verified run recorded `match: false` for an item it quoted |
 | `ITEM_NOT_EXAMINED` | low | B4 |
+| `TIMELINE_SUMMARY_UNREADABLE` | medium | a figure of the timeline summary is missing or not a number (`null` in `expert-report.json`, never 0) |
 | `TIMELINE_PREDATES_RUNS` | low | B4 |
 | `UNKNOWN_TOOL` | info | a verified tool not in `KNOWN_TOOLS` |
 | `TRANSLATION_UNAVAILABLE` | info | a run with wording lacks a report language (once per run and language) |

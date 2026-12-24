@@ -220,6 +220,7 @@ conclude" is the overreach to avoid in a report. The exact wording printed in re
 | `RUN_EXCLUDED` (medium) | The reason in the annex (`chain_broken`, `digest_mismatch`, `not_finished`, …); `verify-log` on that run; repeat the run on a verified copy | That the evidence or the examiner did anything wrong |
 | `REGISTRY_MISMATCH_REPORTED` (high) | The quoting run's `EVIDENCE_HASH_MISMATCH_WITH_CASE` finding; `verify-case --rehash`; storage and transfers since intake | Which copy is the original, or that anyone altered it |
 | `ITEM_NOT_EXAMINED` (low) | Whether the mandate covers the item; run the right analysis tool | That the item is suspicious |
+| `TIMELINE_SUMMARY_UNREADABLE` (medium) | That timeline run's own report; assemble again with a newer RV Report | That the timeline has no events or signals |
 | `TIMELINE_PREDATES_RUNS` (low) | Rebuild the timeline with RV Timeline, then assemble again | That the timeline is wrong |
 | `TRANSLATION_UNAVAILABLE` (info) | Re-run that tool with the report's `--lang` | Any change of result |
 | `UNKNOWN_TOOL` / `TIMELINE_ABSENT` / `JURISDICTION_DIFFERS_FROM_CASE` (info) | That tool's documentation / whether a timeline is needed / the structure you want | Anything about the evidence |

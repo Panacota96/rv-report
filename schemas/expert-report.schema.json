@@ -451,33 +451,33 @@
               "type": "string"
             },
             "events": {
-              "type": "integer",
+              "type": ["integer", "null"],
               "minimum": 0
             },
             "runs_verified": {
-              "type": "integer",
+              "type": ["integer", "null"],
               "minimum": 0
             },
             "runs_excluded": {
-              "type": "integer",
+              "type": ["integer", "null"],
               "minimum": 0
             },
             "zone_unknown": {
-              "type": "integer",
+              "type": ["integer", "null"],
               "minimum": 0
             },
             "display_zone": {
-              "type": "string"
+              "type": ["string", "null"]
             },
             "signals_by_severity": {
-              "type": "object",
+              "type": ["object", "null"],
               "additionalProperties": {
                 "type": "integer",
                 "minimum": 0
               }
             },
             "signals_by_code": {
-              "type": "object",
+              "type": ["object", "null"],
               "additionalProperties": {
                 "type": "integer",
                 "minimum": 0

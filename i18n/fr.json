@@ -170,6 +170,11 @@
       "shows": "La chronologie %{timeline_run} a commencé avant la fin de l'exécution %{run_id} de %{tool} et peut donc ne pas inclure ses instants.",
       "does_not_prove": "Cela ne montre pas que la chronologie est fausse ; reconstruisez-la avec RV Timeline pour inclure toutes les exécutions."
     },
+    "TIMELINE_SUMMARY_UNREADABLE": {
+      "title": "Le résumé de la chronologie n'a pas pu être lu",
+      "shows": "La chronologie %{timeline_run} (rv-timeline %{version}) a été vérifiée, mais son statistics.json ne donne pas tous les chiffres sous une forme que cette version de RV Report lit. Les chiffres manquants sont indiqués comme non lus.",
+      "does_not_prove": "Cela ne montre pas que la chronologie est sans événement ni signal. Ouvrez le rapport de cette exécution, ou réassemblez avec une version plus récente de RV Report."
+    },
     "UNKNOWN_TOOL": {
       "title": "Outil inconnu de RV Report",
       "shows": "RV Report n'a pas de description de %{tool} ; ses constats vérifiés sont cités tels quels, sans résumé de sa méthode.",
@@ -396,6 +401,8 @@
     "no_wording": "Le rapport de l'outil ne donne pas de libellé pour ce constat (code seul).",
     "quote_note": "[EN], [ES] ou [FR] devant un titre : l'outil n'a écrit ce constat que dans cette langue ; RV Report ne le traduit pas. Relancez l'outil dans la langue du rapport pour obtenir son propre libellé.",
     "no_timeline": "Aucune exécution vérifiée de RV Timeline dans cette affaire : pas de chronologie.",
+    "timeline_not_read": "Le résumé de cette chronologie n'a pas pu être lu entièrement. Un chiffre marqué « n'a pas pu être lu » est inconnu, pas nul : consultez le rapport de cette exécution.",
+    "not_read": "n'a pas pu être lu",
     "timeline_runs": "%{verified} vérifiées, %{excluded} exclues",
     "timeline_signals_note": "La chronologie ordonne les instants enregistrés par les outils ; ses signaux comparent des sources et ne concluent jamais.",
     "no_printed_limitation": "aucun libellé imprimé n'a pu être lu dans le rapport de l'exécution",

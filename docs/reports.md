@@ -57,6 +57,7 @@ first available language (en, es, fr), prefixed `[EN]`/`[ES]`/`[FR]`, and `TRANS
 | `RUN_EXCLUDED` | medium | a run failed verification; none of its results is quoted | that the evidence or the examiner did anything wrong |
 | `REGISTRY_MISMATCH_REPORTED` | high | a verified run recorded that its copy differs from the registry | which copy is the original, or that anyone altered it |
 | `ITEM_NOT_EXAMINED` | low | a registered item no analysis tool examined | that the item is suspicious |
+| `TIMELINE_SUMMARY_UNREADABLE` | medium | the timeline run verified, but its summary does not give every figure in a form this version reads; the figure is shown as "could not be read" | that the timeline has no events or signals |
 | `TIMELINE_PREDATES_RUNS` | low | the timeline started before a quoted run finished | that the timeline is wrong |
 | `UNKNOWN_TOOL` | info | RV Report cannot describe a verified tool | anything about that tool's reliability |
 | `TRANSLATION_UNAVAILABLE` | info | a run's wording is missing in a report language | any change of result |

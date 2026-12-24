@@ -305,6 +305,7 @@ fn ts(s: &str) -> Option<jiff::Timestamp> {
 }
 
 /// What one verified run contributed.
+#[derive(Default)]
 struct RunRead {
     collection_signals: Vec<ReportSignal>,
     run: RunRef,
@@ -911,6 +912,18 @@ pub fn assemble(
             ..Default::default()
         }),
         Some(t) => {
+            if !t.complete() {
+                signals.push(ReportSignal {
+                    code: "TIMELINE_SUMMARY_UNREADABLE".into(),
+                    severity: Severity::Medium,
+                    params: BTreeMap::from([
+                        ("timeline_run".to_string(), t.run_id.clone()),
+                        ("version".to_string(), t.tool_version.clone()),
+                    ]),
+                    evidence_id: None,
+                    run_id: Some(t.run_id.clone()),
+                });
+            }
             let started = ts(&t.started_utc);
             let late: Vec<&RunRead> = reads
                 .iter()
@@ -1129,31 +1142,30 @@ fn registration_rows(log: &sources::Entries) -> BTreeMap<String, CustodyEvent> {
 fn timeline_summary(r: &RunRead) -> TimelineSummary {
     let (st, sha) = r.statistics.clone().unwrap_or((Value::Null, String::new()));
     let t = &st["timeline"];
-    let mut by_code: BTreeMap<String, u64> = BTreeMap::new();
-    for sgl in t["signals"].as_array().into_iter().flatten() {
-        *by_code
-            .entry(sgl["code"].as_str().unwrap_or_default().to_string())
-            .or_default() += 1;
-    }
-    let by_sev: BTreeMap<String, u64> = t["signals_by_severity"]
-        .as_object()
-        .map(|m| {
-            m.iter()
-                .map(|(k, v)| (k.clone(), v.as_u64().unwrap_or(0)))
-                .collect()
-        })
-        .unwrap_or_default();
+    // A signal without a code, or a count that is not a number, makes the whole list unread: no partial total.
+    let by_code = t["signals"].as_array().and_then(|signals| {
+        let mut n: BTreeMap<String, u64> = BTreeMap::new();
+        for sgl in signals {
+            *n.entry(sgl["code"].as_str()?.to_string()).or_default() += 1;
+        }
+        Some(n)
+    });
+    let by_sev = t["signals_by_severity"].as_object().and_then(|m| {
+        m.iter()
+            .map(|(k, v)| Some((k.clone(), v.as_u64()?)))
+            .collect::<Option<BTreeMap<_, _>>>()
+    });
     let file = t["timeline_file"].as_str().unwrap_or_default();
     TimelineSummary {
         run_id: r.run.run_id.clone(),
         tool_version: r.run.tool_version.clone(),
         started_utc: r.run.started_utc.clone(),
         finished_utc: r.run.finished_utc.clone(),
-        events: t["events"].as_u64().unwrap_or(0),
-        runs_verified: t["runs_verified"].as_u64().unwrap_or(0),
-        runs_excluded: t["runs_excluded"].as_u64().unwrap_or(0),
-        zone_unknown: t["events_zone_unknown"].as_u64().unwrap_or(0),
-        display_zone: t["display_zone"].as_str().unwrap_or("UTC").to_string(),
+        events: t["events"].as_u64(),
+        runs_verified: t["runs_verified"].as_u64(),
+        runs_excluded: t["runs_excluded"].as_u64(),
+        zone_unknown: t["events_zone_unknown"].as_u64(),
+        display_zone: t["display_zone"].as_str().map(String::from),
         signals_by_severity: by_sev,
         signals_by_code: by_code,
         source: SourceRef {
@@ -1174,6 +1186,41 @@ fn timeline_summary(r: &RunRead) -> TimelineSummary {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What the timeline run does not say is unknown, never 0.
+    #[test]
+    fn a_timeline_summary_that_cannot_be_read_is_not_zero() {
+        let whole = json!({"timeline": {
+            "events": 0, "runs_verified": 2, "runs_excluded": 0, "events_zone_unknown": 0, "display_zone": "UTC",
+            "signals": [{"code": "CLOCK_DIFFERENCE"}], "signals_by_severity": {"low": 1}
+        }});
+        let read = |st: Option<Value>| {
+            timeline_summary(&RunRead {
+                statistics: st.map(|v| (v, "aa".to_string())),
+                ..Default::default()
+            })
+        };
+        let t = read(Some(whole.clone()));
+        assert!(t.complete());
+        assert_eq!((t.events, t.runs_verified), (Some(0), Some(2)));
+        assert_eq!(t.signals_by_code.unwrap()["CLOCK_DIFFERENCE"], 1);
+
+        assert!(!read(None).complete());
+        assert_eq!(read(None).events, None);
+        for (field, bad) in [
+            ("events", json!("6")),
+            ("runs_verified", Value::Null),
+            ("runs_excluded", json!(-1)),
+            ("events_zone_unknown", json!([])),
+            ("display_zone", Value::Null),
+            ("signals", json!([{"name": "x"}])),
+            ("signals_by_severity", json!({"low": "1"})),
+        ] {
+            let mut st = whole.clone();
+            st["timeline"][field] = bad;
+            assert!(!read(Some(st)).complete(), "{field}");
+        }
+    }
 
     #[test]
     fn missing_collection_outputs_keep_provenance_without_host_paths_or_duplicate_findings() {

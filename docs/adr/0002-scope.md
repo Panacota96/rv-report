@@ -71,10 +71,11 @@ flowchart TD
 9. **Timeline.** Only the latest verified RV Timeline run is used (older ones are skipped as `superseded`): its
    summary from its verified `statistics.json`, and its per-item signals quoted like any finding. If that run
    started before a quoted run finished, the report says so (`TIMELINE_PREDATES_RUNS`, low): the timeline may not
-   include that run. No timeline run → `TIMELINE_ABSENT` (info).
+   include that run. A figure that its summary does not give is shown as "could not be read", never as 0
+   (`TIMELINE_SUMMARY_UNREADABLE`, medium). No timeline run → `TIMELINE_ABSENT` (info).
 10. **Signals, not verdicts.** RV Report's own signals are about the record, not the evidence: `RUN_EXCLUDED`
     (medium), `REGISTRY_MISMATCH_REPORTED` (high: a verified run recorded that the copy it examined differs from the
-    registry), `ITEM_NOT_EXAMINED` (low), `TIMELINE_PREDATES_RUNS` (low), `UNKNOWN_TOOL`,
+    registry), `TIMELINE_SUMMARY_UNREADABLE` (medium), `ITEM_NOT_EXAMINED` (low), `TIMELINE_PREDATES_RUNS` (low), `UNKNOWN_TOOL`,
     `TRANSLATION_UNAVAILABLE`, `TIMELINE_ABSENT`, `JURISDICTION_DIFFERS_FROM_CASE` (info). Exit code 3 for any
     medium or high signal (so for any excluded run). The quoted findings keep the tools' severities and do **not**
     change RV Report's exit code: the tool that made them already reported them.

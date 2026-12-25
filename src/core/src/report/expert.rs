@@ -396,22 +396,32 @@ fn results_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
     b
 }
 
+/// Whether a later RV Timeline run than the one used was excluded (run ids start with their date and time).
+fn newer_timeline_left_out(runs: &[RunAnnex], used: &str) -> bool {
+    runs.iter()
+        .any(|a| a.status == "excluded" && a.tool == "rv-timeline" && a.run_id.as_str() > used)
+}
+
 fn timeline_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
     let mut b = vec![para(x(c, "intro.timeline"))];
     match &r.timeline {
         None => b.push(note(x(c, "no_timeline"))),
         Some(t) => {
-            let sev = ["high", "medium", "low", "info"]
-                .iter()
-                .map(|k| {
-                    format!(
-                        "{} {}",
-                        c.severity(k),
-                        t.signals_by_severity.get(*k).copied().unwrap_or(0)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(" · ");
+            let unread = || x(c, "not_read");
+            let count = |n: Option<u64>| n.map_or_else(unread, |n| n.to_string());
+            let sev = t.signals_by_severity.as_ref().map_or_else(unread, |by| {
+                ["high", "medium", "low", "info"]
+                    .iter()
+                    .map(|k| format!("{} {}", c.severity(k), by.get(*k).copied().unwrap_or(0)))
+                    .collect::<Vec<_>>()
+                    .join(" · ")
+            });
+            if newer_timeline_left_out(&r.annexes.runs, &t.run_id) {
+                b.push(note(x(c, "newer_timeline_left_out")));
+            }
+            if !t.complete() {
+                b.push(note(x(c, "timeline_not_read")));
+            }
             let mut rows = vec![
                 (
                     x(c, "labels.timeline_run"),
@@ -419,31 +429,36 @@ fn timeline_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
                 ),
                 (x(c, "labels.started"), or_dash(&t.started_utc)),
                 (x(c, "labels.finished"), or_dash(&t.finished_utc)),
-                (x(c, "labels.events"), t.events.to_string()),
+                (x(c, "labels.events"), count(t.events)),
                 (
                     x(c, "labels.timeline_runs"),
-                    xf(
-                        c,
-                        "timeline_runs",
-                        &[
-                            ("verified", t.runs_verified.to_string()),
-                            ("excluded", t.runs_excluded.to_string()),
-                        ],
-                    ),
+                    match (t.runs_verified, t.runs_excluded) {
+                        (Some(v), Some(e)) => xf(
+                            c,
+                            "timeline_runs",
+                            &[("verified", v.to_string()), ("excluded", e.to_string())],
+                        ),
+                        _ => unread(),
+                    },
                 ),
-                (x(c, "labels.zone_unknown"), t.zone_unknown.to_string()),
-                (x(c, "labels.display_zone"), t.display_zone.clone()),
+                (x(c, "labels.zone_unknown"), count(t.zone_unknown)),
+                (
+                    x(c, "labels.display_zone"),
+                    t.display_zone.clone().unwrap_or_else(unread),
+                ),
                 (x(c, "labels.signals"), sev),
             ];
-            if !t.signals_by_code.is_empty() {
-                rows.push((
+            match &t.signals_by_code {
+                None => rows.push((x(c, "labels.signal_codes"), unread())),
+                Some(codes) if codes.is_empty() => {}
+                Some(codes) => rows.push((
                     x(c, "labels.signal_codes"),
-                    t.signals_by_code
+                    codes
                         .iter()
                         .map(|(k, v)| format!("{k} ×{v}"))
                         .collect::<Vec<_>>()
                         .join(", "),
-                ));
+                )),
             }
             rows.push((
                 x(c, "labels.source"),
@@ -821,5 +836,31 @@ pub fn expert_pdf(
             pdf::render(&blocks, &meta, Some(&f))
         }
         None => pdf::render(&blocks, &meta, None),
+    }
+}
+
+#[cfg(test)]
+mod timeline_tests {
+    use super::*;
+
+    #[test]
+    fn only_a_later_excluded_timeline_run_is_named() {
+        let run = |tool: &str, status: &str, id: &str| RunAnnex {
+            tool: tool.into(),
+            status: status.into(),
+            run_id: id.into(),
+            ..Default::default()
+        };
+        let used = "20261101T100000Z-aaaaaa";
+        let later = "20261102T100000Z-bbbbbb";
+        let check = |r| newer_timeline_left_out(&[run("rv-timeline", "verified", used), r], used);
+        assert!(check(run("rv-timeline", "excluded", later)));
+        assert!(!check(run("rv-timeline", "skipped", later)));
+        assert!(!check(run("rv-pdfauth", "excluded", later)));
+        assert!(!check(run(
+            "rv-timeline",
+            "excluded",
+            "20261031T100000Z-cccccc"
+        )));
     }
 }

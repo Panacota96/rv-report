@@ -177,8 +177,8 @@ physical transfers. This is a working aid, not legal advice: check it against th
 | `report_marked_final` | with `--final` | actor, examiner id, time |
 | `mandate_read` | with `--mandate` | file name, bytes, SHA-256 (the text is in the report, not in the log) |
 | `run_skipped` | each skipped run | tool, version, run folder, reason `self`, `verification`, `tool_filter`, `superseded` |
-| `run_verified` | each verified run | audit entries and head, outputs verified of recorded |
-| `run_excluded` | each run that fails verification | reason (`unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`) and detail |
+| `run_verified` | each verified run | audit entries and head, outputs verified of recorded; `review_log_problem` when the run's log of later viewing (`review.jsonl`) does not verify |
+| `run_excluded` | each run that fails verification or whose results cannot be read | reason (`unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`, `unknown_format`) and detail |
 | `run_quoted` | each verified run used | items, findings quoted, every source file with its SHA-256 |
 | `report_assembled` | | structure, sections, status, totals, RV Report's signal codes, timeline run used |
 | `hash_register_written` | | digests of `hashes.csv` (the files read) |

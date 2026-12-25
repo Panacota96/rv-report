@@ -218,8 +218,11 @@ conclude" is the overreach to avoid in a report. The exact wording printed in re
 | Code | Check next | Do not conclude |
 | --- | --- | --- |
 | `RUN_EXCLUDED` (medium) | The reason in the annex (`chain_broken`, `digest_mismatch`, `not_finished`, …); `verify-log` on that run; repeat the run on a verified copy | That the evidence or the examiner did anything wrong |
+| `RUN_RESULTS_UNREADABLE` (medium) | That run's own report; assemble again with a newer RV Report | That anything is wrong with the run, the evidence or the examiner |
+| `RUN_REVIEW_LOG_DAMAGED` (low) | `verify-log` on that run; who had access to the case folder | That the run's results were changed |
 | `REGISTRY_MISMATCH_REPORTED` (high) | The quoting run's `EVIDENCE_HASH_MISMATCH_WITH_CASE` finding; `verify-case --rehash`; storage and transfers since intake | Which copy is the original, or that anyone altered it |
 | `ITEM_NOT_EXAMINED` (low) | Whether the mandate covers the item; run the right analysis tool | That the item is suspicious |
+| `TIMELINE_SUMMARY_UNREADABLE` (medium) | That timeline run's own report; assemble again with a newer RV Report | That the timeline has no events or signals |
 | `TIMELINE_PREDATES_RUNS` (low) | Rebuild the timeline with RV Timeline, then assemble again | That the timeline is wrong |
 | `TRANSLATION_UNAVAILABLE` (info) | Re-run that tool with the report's `--lang` | Any change of result |
 | `UNKNOWN_TOOL` / `TIMELINE_ABSENT` / `JURISDICTION_DIFFERS_FROM_CASE` (info) | That tool's documentation / whether a timeline is needed / the structure you want | Anything about the evidence |
@@ -410,7 +413,7 @@ SHA256).Hash.ToLower()` and search the value in `audit.jsonl`.
 | `… is not a case folder (no case.json)` | Point `--case-dir` at the folder that holds `case.json` |
 | `mandate file … is not UTF-8 text` / `… at most 65536 are accepted` | Save the mandate as UTF-8 text; quote the object, not the whole file |
 | `--include-tool '…': a Rakvor tool name such as rv-pdfauth` | Use the tool names of the case's `runs/` folders |
-| `warning: run excluded (not verified, not quoted): runs/…` | See `RUN_EXCLUDED` above |
+| `warning: run excluded (not quoted): runs/…` | See `RUN_EXCLUDED` above |
 <!-- /forge:domain -->
 
 | Message | Fix |

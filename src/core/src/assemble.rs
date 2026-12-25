@@ -261,6 +261,40 @@ fn str_list(v: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The record of the run verified, but its results are in a form this version does not read.
+const UNKNOWN_FORMAT: &str = "unknown_format";
+
+/// The start of a text that comes from a run's file, for a message.
+fn short(text: &str) -> String {
+    text.chars().take(80).collect()
+}
+
+/// Why the findings of a `technical.json` cannot be quoted, if they cannot: read as they are, a finding of an unknown
+/// severity would count as informational and a missing list as "no finding".
+fn unreadable_findings(tech: &Value) -> Option<String> {
+    let schema = tech["schema"].as_str().unwrap_or_default();
+    if schema != "rakvor.item-technical/1" {
+        return Some(format!("unknown format {:?}", short(schema)));
+    }
+    let Some(findings) = tech["findings"].as_array() else {
+        return Some("no list of findings".into());
+    };
+    findings.iter().enumerate().find_map(|(n, f)| {
+        let severity = f["severity"].as_str().unwrap_or_default();
+        if Severity::parse(severity).is_none() {
+            return Some(format!(
+                "finding {n} has the unknown severity {:?}",
+                short(severity)
+            ));
+        }
+        f["code"]
+            .as_str()
+            .unwrap_or_default()
+            .is_empty()
+            .then(|| format!("finding {n} has no code"))
+    })
+}
+
 /// Findings of one `technical.json`, verbatim.
 pub fn quote_findings(tech: &Value) -> Vec<QuotedFinding> {
     tech["findings"]
@@ -305,6 +339,7 @@ fn ts(s: &str) -> Option<jiff::Timestamp> {
 }
 
 /// What one verified run contributed.
+#[derive(Default)]
 struct RunRead {
     collection_signals: Vec<ReportSignal>,
     run: RunRef,
@@ -443,12 +478,8 @@ fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<Ru
             continue;
         };
         files.push(abs(&rel));
-        if !tech["schema"]
-            .as_str()
-            .unwrap_or_default()
-            .starts_with("rakvor.item-technical/")
-        {
-            continue;
+        if let Some(why) = unreadable_findings(&tech) {
+            return Err(sources::err(UNKNOWN_FORMAT, format!("{rel}: {why}")));
         }
         let item = &tech["item"];
         let index = item["index"].as_u64();
@@ -482,12 +513,25 @@ fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<Ru
         ));
     }
     quoted.sort_by(|a, b| a.2.source.file.cmp(&b.2.source.file));
+    // Every finished run records one: without it the tool's limitations would be missing from the report.
     let statistics = data.json("reports/statistics.json")?;
+    if statistics.is_none() {
+        return Err(sources::err(
+            UNKNOWN_FORMAT,
+            "the run recorded no reports/statistics.json",
+        ));
+    }
     let mut limitation_codes = Vec::new();
     let mut limitation_texts = BTreeMap::new();
     if let Some((st, _)) = &statistics {
         files.push(abs("reports/statistics.json"));
         limitation_codes = str_list(&st["limitations"]);
+        if st["limitations"].as_array().map(Vec::len) != Some(limitation_codes.len()) {
+            return Err(sources::err(
+                UNKNOWN_FORMAT,
+                "reports/statistics.json: the tool's limitations cannot be read",
+            ));
+        }
         for l in crate::i18n::LANGS {
             let rel = format!("reports/statistics.{l}.html");
             if let Some((html, _)) = data.text(&rel)? {
@@ -571,12 +615,16 @@ pub fn assemble(
     let mut annex: Vec<RunAnnex> = Vec::new();
     let mut reads: Vec<RunRead> = Vec::new();
     let mut signals: Vec<ReportSignal> = Vec::new();
+    let mut analysis_left_out = false;
     for (i, r) in discovered.into_iter().enumerate() {
+        // Whether leaving this run out can leave an item without the tool that examined it.
+        let analysis = r.role != "intake" && !NOT_EXAMINING_TOOLS.contains(&r.tool.as_str());
         let skip = if r.tool == ctx.tool_name {
             Some("self")
         } else if VERIFICATION_TOOLS.contains(&r.tool.as_str()) {
             Some("verification")
         } else if filtered_out(&r.tool, &opts.include_tools, &opts.exclude_tools) {
+            analysis_left_out |= analysis;
             Some("tool_filter")
         } else {
             None
@@ -624,6 +672,19 @@ pub fn assemble(
                 d["audit_head"] = json!(a.audit_head);
                 d["outputs_verified"] = json!(a.outputs_verified);
                 d["outputs_recorded"] = json!(a.outputs_recorded);
+                if let Some(p) = &rr.verified.review_problem {
+                    d["review_log_problem"] = json!(p);
+                    signals.push(ReportSignal {
+                        code: "RUN_REVIEW_LOG_DAMAGED".into(),
+                        severity: Severity::Low,
+                        params: BTreeMap::from([
+                            ("tool".to_string(), r.tool.clone()),
+                            ("run_id".to_string(), r.run_id.clone()),
+                        ]),
+                        evidence_id: None,
+                        run_id: Some(r.run_id.clone()),
+                    });
+                }
                 notes.push(("run_verified".into(), Some(r.run_dir.clone()), d));
                 on_run(i as u64 + 1, total, &r.run_dir, "verified");
                 signals.append(&mut rr.collection_signals);
@@ -638,8 +699,14 @@ pub fn assemble(
                 d["detail"] = json!(e.detail);
                 notes.push(("run_excluded".into(), Some(r.run_dir.clone()), d));
                 on_run(i as u64 + 1, total, &r.run_dir, "excluded");
+                analysis_left_out |= analysis;
+                let code = if e.reason == UNKNOWN_FORMAT {
+                    "RUN_RESULTS_UNREADABLE"
+                } else {
+                    "RUN_EXCLUDED"
+                };
                 signals.push(ReportSignal {
-                    code: "RUN_EXCLUDED".into(),
+                    code: code.into(),
                     severity: Severity::Medium,
                     params: BTreeMap::from([
                         ("tool".to_string(), r.tool.clone()),
@@ -911,6 +978,18 @@ pub fn assemble(
             ..Default::default()
         }),
         Some(t) => {
+            if !t.complete() {
+                signals.push(ReportSignal {
+                    code: "TIMELINE_SUMMARY_UNREADABLE".into(),
+                    severity: Severity::Medium,
+                    params: BTreeMap::from([
+                        ("timeline_run".to_string(), t.run_id.clone()),
+                        ("version".to_string(), t.tool_version.clone()),
+                    ]),
+                    evidence_id: None,
+                    run_id: Some(t.run_id.clone()),
+                });
+            }
             let started = ts(&t.started_utc);
             let late: Vec<&RunRead> = reads
                 .iter()
@@ -948,7 +1027,13 @@ pub fn assemble(
             not_examined.push(NotExamined {
                 evidence_id: it.evidence_id.clone(),
                 path: it.path.clone(),
-                reason: "no_analysis_run".into(),
+                // What a run that was left out examined is not known.
+                reason: if analysis_left_out {
+                    "analysis_run_left_out"
+                } else {
+                    "no_analysis_run"
+                }
+                .into(),
             });
             signals.push(ReportSignal {
                 code: "ITEM_NOT_EXAMINED".into(),
@@ -1129,31 +1214,35 @@ fn registration_rows(log: &sources::Entries) -> BTreeMap<String, CustodyEvent> {
 fn timeline_summary(r: &RunRead) -> TimelineSummary {
     let (st, sha) = r.statistics.clone().unwrap_or((Value::Null, String::new()));
     let t = &st["timeline"];
-    let mut by_code: BTreeMap<String, u64> = BTreeMap::new();
-    for sgl in t["signals"].as_array().into_iter().flatten() {
-        *by_code
-            .entry(sgl["code"].as_str().unwrap_or_default().to_string())
-            .or_default() += 1;
-    }
-    let by_sev: BTreeMap<String, u64> = t["signals_by_severity"]
+    // A signal without a code, or a count that is not a number, makes the whole list unread: no partial total.
+    let by_code = t["signals"].as_array().and_then(|signals| {
+        let mut n: BTreeMap<String, u64> = BTreeMap::new();
+        for sgl in signals {
+            *n.entry(sgl["code"].as_str()?.to_string()).or_default() += 1;
+        }
+        Some(n)
+    });
+    // RV Timeline always writes these four: a missing or unknown one is not a 0.
+    const SEVERITIES: [&str; 4] = ["high", "info", "low", "medium"];
+    let by_sev = t["signals_by_severity"]
         .as_object()
-        .map(|m| {
+        .and_then(|m| {
             m.iter()
-                .map(|(k, v)| (k.clone(), v.as_u64().unwrap_or(0)))
-                .collect()
+                .map(|(k, v)| Some((k.clone(), v.as_u64()?)))
+                .collect::<Option<BTreeMap<_, _>>>()
         })
-        .unwrap_or_default();
+        .filter(|m| m.keys().eq(SEVERITIES.iter()));
     let file = t["timeline_file"].as_str().unwrap_or_default();
     TimelineSummary {
         run_id: r.run.run_id.clone(),
         tool_version: r.run.tool_version.clone(),
         started_utc: r.run.started_utc.clone(),
         finished_utc: r.run.finished_utc.clone(),
-        events: t["events"].as_u64().unwrap_or(0),
-        runs_verified: t["runs_verified"].as_u64().unwrap_or(0),
-        runs_excluded: t["runs_excluded"].as_u64().unwrap_or(0),
-        zone_unknown: t["events_zone_unknown"].as_u64().unwrap_or(0),
-        display_zone: t["display_zone"].as_str().unwrap_or("UTC").to_string(),
+        events: t["events"].as_u64(),
+        runs_verified: t["runs_verified"].as_u64(),
+        runs_excluded: t["runs_excluded"].as_u64(),
+        zone_unknown: t["events_zone_unknown"].as_u64(),
+        display_zone: t["display_zone"].as_str().map(String::from),
         signals_by_severity: by_sev,
         signals_by_code: by_code,
         source: SourceRef {
@@ -1174,6 +1263,69 @@ fn timeline_summary(r: &RunRead) -> TimelineSummary {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What the timeline run does not say is unknown, never 0.
+    #[test]
+    fn findings_that_cannot_be_read_are_not_taken_for_none() {
+        let tech =
+            |findings: Value| json!({"schema": "rakvor.item-technical/1", "findings": findings});
+        for good in [json!([]), json!([{"code": "X", "severity": "high"}])] {
+            assert_eq!(unreadable_findings(&tech(good)), None);
+        }
+        for bad in [
+            tech(Value::Null),
+            tech(json!({"code": "X", "severity": "high"})),
+            tech(json!([{"code": "X", "severity": "critical"}])),
+            tech(json!([{"code": "X"}])),
+            tech(json!([{"severity": "high"}])),
+            json!({"schema": "rakvor.item-technical/2", "findings": []}),
+            json!({"findings": []}),
+        ] {
+            assert!(unreadable_findings(&bad).is_some(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_timeline_summary_that_cannot_be_read_is_not_zero() {
+        let whole = json!({"timeline": {
+            "events": 0, "runs_verified": 2, "runs_excluded": 0, "events_zone_unknown": 0, "display_zone": "UTC",
+            "signals": [{"code": "CLOCK_DIFFERENCE"}], "signals_by_severity": {"high": 0, "medium": 0, "low": 1, "info": 0}
+        }});
+        let read = |st: Option<Value>| {
+            timeline_summary(&RunRead {
+                statistics: st.map(|v| (v, "aa".to_string())),
+                ..Default::default()
+            })
+        };
+        let t = read(Some(whole.clone()));
+        assert!(t.complete());
+        assert_eq!((t.events, t.runs_verified), (Some(0), Some(2)));
+        assert_eq!(t.signals_by_code.unwrap()["CLOCK_DIFFERENCE"], 1);
+
+        assert!(!read(None).complete());
+        assert_eq!(read(None).events, None);
+        for (field, bad) in [
+            ("events", json!("6")),
+            ("runs_verified", Value::Null),
+            ("runs_excluded", json!(-1)),
+            ("events_zone_unknown", json!([])),
+            ("display_zone", Value::Null),
+            ("signals", json!([{"name": "x"}])),
+            ("signals_by_severity", json!({})),
+            (
+                "signals_by_severity",
+                json!({"high": 0, "medium": 0, "low": "1", "info": 0}),
+            ),
+            (
+                "signals_by_severity",
+                json!({"High": 9, "medium": 0, "low": 1, "info": 0}),
+            ),
+        ] {
+            let mut st = whole.clone();
+            st["timeline"][field] = bad;
+            assert!(!read(Some(st)).complete(), "{field}");
+        }
+    }
 
     #[test]
     fn missing_collection_outputs_keep_provenance_without_host_paths_or_duplicate_findings() {

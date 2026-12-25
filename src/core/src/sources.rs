@@ -9,8 +9,8 @@
 //! verified RunRef ──► RunData::json / text (only files the audit log records, digest re-checked when read)
 //! ```
 //!
-//! Exclusion reasons: `unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`
-//! (i18n `exclusion.<reason>`). A run that fails is never read by the assembler.
+//! Exclusion reasons: `unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`,
+//! `unknown_format` (i18n `exclusion.<reason>`). A run that fails is never read by the assembler.
 
 #![forbid(unsafe_code)]
 
@@ -66,6 +66,8 @@ pub struct Verified {
     pub outputs_verified: u64,
     /// verify-log's lines, one per timestamp token.
     pub timestamps: Vec<String>,
+    /// What is wrong with the run's `review.jsonl` (viewing after the run), if anything.
+    pub review_problem: Option<String>,
 }
 
 fn read_json_file(p: &Path) -> Result<Value, String> {
@@ -353,14 +355,24 @@ pub fn verify_run(case_dir: &Path, run: &RunRef) -> Result<Verified, ReadError> 
                 .join("; "),
         ));
     }
-    if !v.problems.is_empty() {
-        let joined = v.problems.join("; ");
-        let reason = if joined.contains("timestamp") || joined.contains("token") {
-            "timestamp_invalid"
-        } else {
+    // The same rule as RV Timeline: a problem in the review log (viewing after the run) says nothing about the outputs
+    // that are quoted. It does not exclude the run; the assembly names it.
+    let (review, problems): (Vec<String>, Vec<String>) = v
+        .problems
+        .into_iter()
+        .partition(|p| p.starts_with("review.jsonl: "));
+    if !problems.is_empty() {
+        // Every problem is named; the reason is the first of these that applies.
+        let token = |p: &String| p.contains("timestamp") || p.contains("token");
+        let reason = if problems
+            .iter()
+            .any(|p| p.starts_with("truncated") || !token(p))
+        {
             "chain_broken"
+        } else {
+            "timestamp_invalid"
         };
-        return Err(err(reason, joined));
+        return Err(err(reason, problems.join("; ")));
     }
     Ok(Verified {
         audit_entries: n as u64,
@@ -368,6 +380,7 @@ pub fn verify_run(case_dir: &Path, run: &RunRef) -> Result<Verified, ReadError> 
         outputs_recorded: outputs.recorded as u64,
         outputs_verified: outputs.verified as u64,
         timestamps: v.timestamps,
+        review_problem: (!review.is_empty()).then(|| review.join("; ")),
     })
 }
 
@@ -561,7 +574,7 @@ impl RunData {
         }
         let (bytes, sha) = self.check_file(rel)?;
         let v = serde_json::from_slice(&bytes)
-            .map_err(|e| err("unreadable", format!("{rel}: not valid JSON ({e})")))?;
+            .map_err(|e| err("unknown_format", format!("{rel}: not valid JSON ({e})")))?;
         Ok(Some((v, sha)))
     }
 

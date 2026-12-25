@@ -296,19 +296,37 @@ pub struct TimelineSummary {
     pub tool_version: String,
     pub started_utc: String,
     pub finished_utc: String,
-    pub events: u64,
-    pub runs_verified: u64,
-    pub runs_excluded: u64,
-    pub zone_unknown: u64,
-    pub display_zone: String,
+    /// `None` here and below: that run's statistics.json does not give it, or not in a form this version reads.
+    /// Never shown as 0.
+    pub events: Option<u64>,
+    pub runs_verified: Option<u64>,
+    pub runs_excluded: Option<u64>,
+    pub zone_unknown: Option<u64>,
+    pub display_zone: Option<String>,
     /// severity → count of the timeline's signals.
-    pub signals_by_severity: BTreeMap<String, u64>,
+    pub signals_by_severity: Option<BTreeMap<String, u64>>,
     /// code → count.
-    pub signals_by_code: BTreeMap<String, u64>,
+    pub signals_by_code: Option<BTreeMap<String, u64>>,
     pub source: SourceRef,
     /// `timeline.jsonl` of that run (file + recorded SHA-256), when it wrote one.
     #[serde(default)]
     pub timeline_file: Option<SourceRef>,
+}
+
+impl TimelineSummary {
+    /// Every value that is counted or shown could be read.
+    pub fn complete(&self) -> bool {
+        let counts = [
+            self.events,
+            self.runs_verified,
+            self.runs_excluded,
+            self.zone_unknown,
+        ];
+        counts.iter().all(Option::is_some)
+            && self.display_zone.is_some()
+            && self.signals_by_severity.is_some()
+            && self.signals_by_code.is_some()
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -350,7 +368,8 @@ pub struct RunAnnex {
     pub run_dir: String,
     /// `verified`, `excluded` or `skipped`.
     pub status: String,
-    /// Excluded: `unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`;
+    /// Excluded: `unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`,
+    /// `unknown_format`;
     /// skipped: `self`, `verification`, `tool_filter`, `superseded`. Empty when verified.
     #[serde(default)]
     pub reason: String,
@@ -374,7 +393,8 @@ pub struct RunAnnex {
 pub struct NotExamined {
     pub evidence_id: String,
     pub path: String,
-    /// `no_analysis_run` (only the intake saw it).
+    /// `no_analysis_run` (only the intake saw it) or `analysis_run_left_out` (none that could be used; one that was
+    /// left out may have examined it).
     pub reason: String,
 }
 

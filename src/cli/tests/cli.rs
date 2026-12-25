@@ -651,6 +651,114 @@ fn tampered_runs_are_excluded_and_never_quoted() {
     }
 }
 
+/// Writes the entries of a log again with a valid chain, as a tool that wrote them so would have.
+fn write_chained(path: &Path, mut entries: Vec<Value>) -> Vec<Value> {
+    let mut prev = entries[0]["prev_entry_hash"].clone();
+    let mut text = String::new();
+    for e in &mut entries {
+        e["prev_entry_hash"] = prev;
+        let hash = rv_report_core::audit::entry_hash(e.as_object().unwrap());
+        e["entry_hash"] = hash.into();
+        prev = e["entry_hash"].clone();
+        text.push_str(&format!("{e}\n"));
+    }
+    std::fs::write(path, text).unwrap();
+    entries
+}
+
+fn log_entries(path: &Path) -> Vec<Value> {
+    std::fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect()
+}
+
+/// A sound run whose results this version cannot read: left out, but never described as a failed verification, and
+/// its item is not said to have been examined by no tool.
+#[test]
+fn a_sound_run_in_an_unknown_format_is_not_called_unverified() {
+    let tmp = tempfile::tempdir().unwrap();
+    let case = case_copy(tmp.path());
+    let run = tool_run(&case, "rv-pdfauth");
+    let (path, _) = technical_reports(&run).into_iter().next().unwrap();
+    let old = std::fs::read(&path).unwrap();
+    let new = String::from_utf8(old.clone()).unwrap().replacen(
+        "rakvor.item-technical/1",
+        "rakvor.item-technical/2",
+        1,
+    );
+    std::fs::write(&path, &new).unwrap();
+    let audit_path = run.join("logs/audit.jsonl");
+    let mut text = std::fs::read_to_string(&audit_path).unwrap();
+    for name in ["sha256", "md5", "sha1", "sha512", "sha3-256", "blake3"] {
+        if let Some(algo) = HashAlgo::parse(name) {
+            let digest = |b: &[u8]| rv_report_core::hash::hash_bytes(b, algo);
+            assert!(algo != HashAlgo::Sha256 || text.contains(&digest(&old)));
+            text = text.replace(&digest(&old), &digest(new.as_bytes()));
+        }
+    }
+    std::fs::write(&audit_path, text).unwrap();
+    let entries = write_chained(&audit_path, log_entries(&audit_path));
+    let case_log = case.join("case-log.jsonl");
+    let mut announced = log_entries(&case_log);
+    let id = run.file_name().unwrap().to_str().unwrap();
+    for e in announced
+        .iter_mut()
+        .filter(|e| e["action"] == "run_finished" && e["run_id"] == id)
+    {
+        let n = e["details"]["audit_entries"].as_u64().unwrap() as usize;
+        e["details"]["audit_head"] = entries[n - 1]["entry_hash"].clone();
+    }
+    write_chained(&case_log, announced);
+
+    let o = assemble(&case).args(["--lang", "all"]).output().unwrap();
+    assert_eq!(o.status.code(), Some(3), "{o:?}");
+    let out = run_folder(&o.stdout);
+    let report = json(&out.join("reports/expert-report.json"));
+    let annex = report["annexes"]["runs"].as_array().unwrap();
+    let left_out = annex.iter().find(|a| a["tool"] == "rv-pdfauth").unwrap();
+    assert_eq!(left_out["status"], "excluded");
+    assert_eq!(left_out["reason"], "unknown_format", "{left_out}");
+    let codes: Vec<&str> = report["signals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["code"].as_str().unwrap())
+        .collect();
+    assert!(codes.contains(&"RUN_RESULTS_UNREADABLE") && !codes.contains(&"RUN_EXCLUDED"));
+    for n in report["not_examined"].as_array().unwrap() {
+        assert_eq!(n["reason"], "analysis_run_left_out", "{n}");
+    }
+    let html = std::fs::read_to_string(out.join("reports/expert-report.en.html")).unwrap();
+    assert!(html.contains("its results cannot be read by this version"));
+    assert!(!html.contains("no analysis tool examined it"));
+}
+
+/// A damaged log of later viewing is named and does not exclude the run, as in RV Timeline.
+#[test]
+fn a_damaged_review_log_is_named_and_the_run_is_still_quoted() {
+    let tmp = tempfile::tempdir().unwrap();
+    let case = case_copy(tmp.path());
+    let run = tool_run(&case, "rv-pdfauth");
+    std::fs::write(run.join("logs/review.jsonl"), "{\"seq\":1}\n").unwrap();
+    let o = assemble(&case).output().unwrap();
+    let out = run_folder(&o.stdout);
+    let report = json(&out.join("reports/expert-report.json"));
+    assert_eq!(report["totals"]["runs_excluded"], 0, "{o:?}");
+    let named = report["signals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|s| s["code"] == "RUN_REVIEW_LOG_DAMAGED" && s["params"]["tool"] == "rv-pdfauth");
+    assert!(named);
+    assert!(
+        audit(&out).iter().any(
+            |e| e["action"] == "run_verified" && e["details"]["review_log_problem"].is_string()
+        )
+    );
+}
+
 #[test]
 fn mandate_examiner_final_and_french_structure() {
     let tmp = tempfile::tempdir().unwrap();
@@ -760,6 +868,10 @@ fn tool_filters_skip_runs_and_widen_what_was_not_examined() {
         .map(|n| n["evidence_id"].as_str().unwrap())
         .collect();
     assert_eq!(ids, vec!["E0001", "E0002", "E0003"]);
+    // The report never says that no tool examined them: the runs of other tools were left out by the option.
+    for n in report["not_examined"].as_array().unwrap() {
+        assert_eq!(n["reason"], "analysis_run_left_out", "{n}");
+    }
     assert!(report["timeline"].is_null());
 }
 

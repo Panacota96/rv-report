@@ -116,8 +116,10 @@ steps; a file changed between them fails the second digest check and the run is 
 
 ## B3 Quoting
 
-For each verified run, every recorded `reports/items/*/technical.json` whose `schema` starts with
-`rakvor.item-technical/` is read. For each `findings[n]` the model keeps `code`, `severity`, `params` (strings),
+For each verified run, every recorded `reports/items/*/technical.json` is read. Its `schema` must be
+`rakvor.item-technical/1`, with a list of findings that each have a code and one of the four severities, and the run
+must have recorded a `reports/statistics.json` with the tool's limitations. Otherwise the run is excluded as
+`unreadable` with the file named: results that cannot be read are never taken for "no finding". For each `findings[n]` the model keeps `code`, `severity`, `params` (strings),
 `text.<lang>.{title, shows, does_not_prove}` exactly, the pointer `/findings/<n>`, and the source
 `{file: runs/<tool>/<run>/reports/items/<folder>/technical.json, sha256}` (the SHA-256 recorded by the run's audit
 log). The evidence id comes from `item.evidence_id`, else from the run's audit (`evidence_verified_against_case`,

@@ -93,6 +93,7 @@ stateDiagram-v2
 | entry `#audit_entries` of the audit log has the `audit_head` the case log recorded; only `timestamp_*` after it | `chain_broken` |
 | the version in the case log is the one in the audit log | `unreadable` |
 | `verify-log`: timestamp tokens, truncation, **every** recorded output re-hashed (`outputs.rs`) | `timestamp_invalid` / `digest_mismatch` / `chain_broken` |
+| findings with a known format, code and severity; the tool's limitations in `statistics.json` | `unreadable` |
 
 A run of a tool RV Report does not know is verified the same way and quoted when it wrote `rakvor.item-technical/1`
 reports (`UNKNOWN_TOOL`, info).

@@ -423,14 +423,14 @@ fn timeline_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
                 (x(c, "labels.events"), count(t.events)),
                 (
                     x(c, "labels.timeline_runs"),
-                    xf(
-                        c,
-                        "timeline_runs",
-                        &[
-                            ("verified", count(t.runs_verified)),
-                            ("excluded", count(t.runs_excluded)),
-                        ],
-                    ),
+                    match (t.runs_verified, t.runs_excluded) {
+                        (Some(v), Some(e)) => xf(
+                            c,
+                            "timeline_runs",
+                            &[("verified", v.to_string()), ("excluded", e.to_string())],
+                        ),
+                        _ => unread(),
+                    },
                 ),
                 (x(c, "labels.zone_unknown"), count(t.zone_unknown)),
                 (
@@ -439,15 +439,17 @@ fn timeline_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
                 ),
                 (x(c, "labels.signals"), sev),
             ];
-            if let Some(codes) = t.signals_by_code.as_ref().filter(|m| !m.is_empty()) {
-                rows.push((
+            match &t.signals_by_code {
+                None => rows.push((x(c, "labels.signal_codes"), unread())),
+                Some(codes) if codes.is_empty() => {}
+                Some(codes) => rows.push((
                     x(c, "labels.signal_codes"),
                     codes
                         .iter()
                         .map(|(k, v)| format!("{k} ×{v}"))
                         .collect::<Vec<_>>()
                         .join(", "),
-                ));
+                )),
             }
             rows.push((
                 x(c, "labels.source"),

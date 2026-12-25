@@ -261,6 +261,29 @@ fn str_list(v: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// Why the findings of a `technical.json` cannot be quoted, if they cannot: read as they are, a finding of an unknown
+/// severity would count as informational and a missing list as "no finding".
+fn unreadable_findings(tech: &Value) -> Option<String> {
+    let schema = tech["schema"].as_str().unwrap_or_default();
+    if schema != "rakvor.item-technical/1" {
+        return Some(format!("unknown format {schema:?}"));
+    }
+    let Some(findings) = tech["findings"].as_array() else {
+        return Some("no list of findings".into());
+    };
+    findings.iter().enumerate().find_map(|(n, f)| {
+        let severity = f["severity"].as_str().unwrap_or_default();
+        if Severity::parse(severity).is_none() {
+            return Some(format!("finding {n} has the unknown severity {severity:?}"));
+        }
+        f["code"]
+            .as_str()
+            .unwrap_or_default()
+            .is_empty()
+            .then(|| format!("finding {n} has no code"))
+    })
+}
+
 /// Findings of one `technical.json`, verbatim.
 pub fn quote_findings(tech: &Value) -> Vec<QuotedFinding> {
     tech["findings"]
@@ -444,12 +467,8 @@ fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<Ru
             continue;
         };
         files.push(abs(&rel));
-        if !tech["schema"]
-            .as_str()
-            .unwrap_or_default()
-            .starts_with("rakvor.item-technical/")
-        {
-            continue;
+        if let Some(why) = unreadable_findings(&tech) {
+            return Err(sources::err("unreadable", format!("{rel}: {why}")));
         }
         let item = &tech["item"];
         let index = item["index"].as_u64();
@@ -483,12 +502,25 @@ fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<Ru
         ));
     }
     quoted.sort_by(|a, b| a.2.source.file.cmp(&b.2.source.file));
+    // Every finished run records one: without it the tool's limitations would be missing from the report.
     let statistics = data.json("reports/statistics.json")?;
+    if statistics.is_none() {
+        return Err(sources::err(
+            "unreadable",
+            "the run recorded no reports/statistics.json",
+        ));
+    }
     let mut limitation_codes = Vec::new();
     let mut limitation_texts = BTreeMap::new();
     if let Some((st, _)) = &statistics {
         files.push(abs("reports/statistics.json"));
         limitation_codes = str_list(&st["limitations"]);
+        if st["limitations"].as_array().map(Vec::len) != Some(limitation_codes.len()) {
+            return Err(sources::err(
+                "unreadable",
+                "reports/statistics.json: the tool's limitations cannot be read",
+            ));
+        }
         for l in crate::i18n::LANGS {
             let rel = format!("reports/statistics.{l}.html");
             if let Some((html, _)) = data.text(&rel)? {
@@ -1150,11 +1182,16 @@ fn timeline_summary(r: &RunRead) -> TimelineSummary {
         }
         Some(n)
     });
-    let by_sev = t["signals_by_severity"].as_object().and_then(|m| {
-        m.iter()
-            .map(|(k, v)| Some((k.clone(), v.as_u64()?)))
-            .collect::<Option<BTreeMap<_, _>>>()
-    });
+    // RV Timeline always writes these four: a missing or unknown one is not a 0.
+    const SEVERITIES: [&str; 4] = ["high", "info", "low", "medium"];
+    let by_sev = t["signals_by_severity"]
+        .as_object()
+        .and_then(|m| {
+            m.iter()
+                .map(|(k, v)| Some((k.clone(), v.as_u64()?)))
+                .collect::<Option<BTreeMap<_, _>>>()
+        })
+        .filter(|m| m.keys().eq(SEVERITIES.iter()));
     let file = t["timeline_file"].as_str().unwrap_or_default();
     TimelineSummary {
         run_id: r.run.run_id.clone(),
@@ -1189,10 +1226,30 @@ mod tests {
 
     /// What the timeline run does not say is unknown, never 0.
     #[test]
+    fn findings_that_cannot_be_read_are_not_taken_for_none() {
+        let tech =
+            |findings: Value| json!({"schema": "rakvor.item-technical/1", "findings": findings});
+        for good in [json!([]), json!([{"code": "X", "severity": "high"}])] {
+            assert_eq!(unreadable_findings(&tech(good)), None);
+        }
+        for bad in [
+            tech(Value::Null),
+            tech(json!({"code": "X", "severity": "high"})),
+            tech(json!([{"code": "X", "severity": "critical"}])),
+            tech(json!([{"code": "X"}])),
+            tech(json!([{"severity": "high"}])),
+            json!({"schema": "rakvor.item-technical/2", "findings": []}),
+            json!({"findings": []}),
+        ] {
+            assert!(unreadable_findings(&bad).is_some(), "{bad}");
+        }
+    }
+
+    #[test]
     fn a_timeline_summary_that_cannot_be_read_is_not_zero() {
         let whole = json!({"timeline": {
             "events": 0, "runs_verified": 2, "runs_excluded": 0, "events_zone_unknown": 0, "display_zone": "UTC",
-            "signals": [{"code": "CLOCK_DIFFERENCE"}], "signals_by_severity": {"low": 1}
+            "signals": [{"code": "CLOCK_DIFFERENCE"}], "signals_by_severity": {"high": 0, "medium": 0, "low": 1, "info": 0}
         }});
         let read = |st: Option<Value>| {
             timeline_summary(&RunRead {
@@ -1214,7 +1271,15 @@ mod tests {
             ("events_zone_unknown", json!([])),
             ("display_zone", Value::Null),
             ("signals", json!([{"name": "x"}])),
-            ("signals_by_severity", json!({"low": "1"})),
+            ("signals_by_severity", json!({})),
+            (
+                "signals_by_severity",
+                json!({"high": 0, "medium": 0, "low": "1", "info": 0}),
+            ),
+            (
+                "signals_by_severity",
+                json!({"High": 9, "medium": 0, "low": 1, "info": 0}),
+            ),
         ] {
             let mut st = whole.clone();
             st["timeline"][field] = bad;

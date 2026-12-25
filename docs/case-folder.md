@@ -75,11 +75,11 @@ stateDiagram-v2
     [*] --> Found: run_started in the case log, or a folder under runs/
     Found --> Skipped: own run, RV Hub, --include/--exclude-tool
     Found --> Checking
-    Checking --> Excluded: unreadable, chain_broken, not_finished, digest_mismatch, timestamp_invalid
+    Checking --> Excluded: unreadable, chain_broken, not_finished, digest_mismatch, timestamp_invalid, unknown_format
     Checking --> Verified
     Verified --> Skipped: older RV Timeline run (superseded)
     Verified --> Quoted
-    Excluded --> [*]: annex + RUN_EXCLUDED, never quoted
+    Excluded --> [*]: annex + RUN_EXCLUDED or RUN_RESULTS_UNREADABLE, never quoted
     Skipped --> [*]: annex
     Quoted --> [*]: method, results, custody, limitations
 ```
@@ -93,7 +93,7 @@ stateDiagram-v2
 | entry `#audit_entries` of the audit log has the `audit_head` the case log recorded; only `timestamp_*` after it | `chain_broken` |
 | the version in the case log is the one in the audit log | `unreadable` |
 | `verify-log`: timestamp tokens, truncation, **every** recorded output re-hashed (`outputs.rs`) | `timestamp_invalid` / `digest_mismatch` / `chain_broken` |
-| findings with a known format, code and severity; the tool's limitations in `statistics.json` | `unreadable` |
+| findings with a known format, code and severity; the tool's limitations in `statistics.json` | `unknown_format` |
 
 A run of a tool RV Report does not know is verified the same way and quoted when it wrote `rakvor.item-technical/1`
 reports (`UNKNOWN_TOOL`, info).

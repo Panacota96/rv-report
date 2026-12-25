@@ -742,9 +742,9 @@ fn assemble_cmd(a: AssembleArgs) -> u8 {
             match e {
                 Event::RunStarted { total_items, .. } => b.set_length(*total_items),
                 Event::Progress { done, .. } => b.set_position(*done),
-                Event::ItemFinished { path, status, .. } if status == "excluded" => b.println(
-                    format!("warning: run excluded (not verified, not quoted): {}", path),
-                ),
+                Event::ItemFinished { path, status, .. } if status == "excluded" => {
+                    b.println(format!("warning: run excluded (not quoted): {}", path))
+                }
                 Event::Error { path, message } => b.println(format!(
                     "warning: {}: {}",
                     path.as_deref().unwrap_or("-"),
@@ -775,7 +775,7 @@ fn assemble_cmd(a: AssembleArgs) -> u8 {
     if jsonl {
         // stdout carries only JSON events; exclusions are repeated on stderr for the operator.
         for x in &facts.excluded {
-            eprintln!("warning: run excluded (not verified, not quoted): {}", x);
+            eprintln!("warning: run excluded (not quoted): {}", x);
         }
     } else {
         let mut out = format!(

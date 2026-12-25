@@ -261,12 +261,20 @@ fn str_list(v: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The record of the run verified, but its results are in a form this version does not read.
+const UNKNOWN_FORMAT: &str = "unknown_format";
+
+/// The start of a text that comes from a run's file, for a message.
+fn short(text: &str) -> String {
+    text.chars().take(80).collect()
+}
+
 /// Why the findings of a `technical.json` cannot be quoted, if they cannot: read as they are, a finding of an unknown
 /// severity would count as informational and a missing list as "no finding".
 fn unreadable_findings(tech: &Value) -> Option<String> {
     let schema = tech["schema"].as_str().unwrap_or_default();
     if schema != "rakvor.item-technical/1" {
-        return Some(format!("unknown format {schema:?}"));
+        return Some(format!("unknown format {:?}", short(schema)));
     }
     let Some(findings) = tech["findings"].as_array() else {
         return Some("no list of findings".into());
@@ -274,7 +282,10 @@ fn unreadable_findings(tech: &Value) -> Option<String> {
     findings.iter().enumerate().find_map(|(n, f)| {
         let severity = f["severity"].as_str().unwrap_or_default();
         if Severity::parse(severity).is_none() {
-            return Some(format!("finding {n} has the unknown severity {severity:?}"));
+            return Some(format!(
+                "finding {n} has the unknown severity {:?}",
+                short(severity)
+            ));
         }
         f["code"]
             .as_str()
@@ -468,7 +479,7 @@ fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<Ru
         };
         files.push(abs(&rel));
         if let Some(why) = unreadable_findings(&tech) {
-            return Err(sources::err("unreadable", format!("{rel}: {why}")));
+            return Err(sources::err(UNKNOWN_FORMAT, format!("{rel}: {why}")));
         }
         let item = &tech["item"];
         let index = item["index"].as_u64();
@@ -506,7 +517,7 @@ fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<Ru
     let statistics = data.json("reports/statistics.json")?;
     if statistics.is_none() {
         return Err(sources::err(
-            "unreadable",
+            UNKNOWN_FORMAT,
             "the run recorded no reports/statistics.json",
         ));
     }
@@ -517,7 +528,7 @@ fn read_verified(case_dir: &Path, run: &RunRef, verified: Verified) -> Result<Ru
         limitation_codes = str_list(&st["limitations"]);
         if st["limitations"].as_array().map(Vec::len) != Some(limitation_codes.len()) {
             return Err(sources::err(
-                "unreadable",
+                UNKNOWN_FORMAT,
                 "reports/statistics.json: the tool's limitations cannot be read",
             ));
         }
@@ -604,6 +615,7 @@ pub fn assemble(
     let mut annex: Vec<RunAnnex> = Vec::new();
     let mut reads: Vec<RunRead> = Vec::new();
     let mut signals: Vec<ReportSignal> = Vec::new();
+    let mut analysis_left_out = false;
     for (i, r) in discovered.into_iter().enumerate() {
         let skip = if r.tool == ctx.tool_name {
             Some("self")
@@ -657,6 +669,19 @@ pub fn assemble(
                 d["audit_head"] = json!(a.audit_head);
                 d["outputs_verified"] = json!(a.outputs_verified);
                 d["outputs_recorded"] = json!(a.outputs_recorded);
+                if let Some(p) = &rr.verified.review_problem {
+                    d["review_log_problem"] = json!(p);
+                    signals.push(ReportSignal {
+                        code: "RUN_REVIEW_LOG_DAMAGED".into(),
+                        severity: Severity::Low,
+                        params: BTreeMap::from([
+                            ("tool".to_string(), r.tool.clone()),
+                            ("run_id".to_string(), r.run_id.clone()),
+                        ]),
+                        evidence_id: None,
+                        run_id: Some(r.run_id.clone()),
+                    });
+                }
                 notes.push(("run_verified".into(), Some(r.run_dir.clone()), d));
                 on_run(i as u64 + 1, total, &r.run_dir, "verified");
                 signals.append(&mut rr.collection_signals);
@@ -671,8 +696,15 @@ pub fn assemble(
                 d["detail"] = json!(e.detail);
                 notes.push(("run_excluded".into(), Some(r.run_dir.clone()), d));
                 on_run(i as u64 + 1, total, &r.run_dir, "excluded");
+                analysis_left_out |=
+                    r.role != "intake" && !NOT_EXAMINING_TOOLS.contains(&r.tool.as_str());
+                let code = if e.reason == UNKNOWN_FORMAT {
+                    "RUN_RESULTS_UNREADABLE"
+                } else {
+                    "RUN_EXCLUDED"
+                };
                 signals.push(ReportSignal {
-                    code: "RUN_EXCLUDED".into(),
+                    code: code.into(),
                     severity: Severity::Medium,
                     params: BTreeMap::from([
                         ("tool".to_string(), r.tool.clone()),
@@ -993,7 +1025,13 @@ pub fn assemble(
             not_examined.push(NotExamined {
                 evidence_id: it.evidence_id.clone(),
                 path: it.path.clone(),
-                reason: "no_analysis_run".into(),
+                // What a run that was left out examined is not known.
+                reason: if analysis_left_out {
+                    "analysis_run_left_out"
+                } else {
+                    "no_analysis_run"
+                }
+                .into(),
             });
             signals.push(ReportSignal {
                 code: "ITEM_NOT_EXAMINED".into(),

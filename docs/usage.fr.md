@@ -227,6 +227,8 @@ pas conclure » est l'excès à éviter dans un rapport. Le texte exact imprimé
 | Code | Vérifier ensuite | Ne pas conclure |
 | --- | --- | --- |
 | `RUN_EXCLUDED` (medium) | Le motif dans l'annexe (`chain_broken`, `digest_mismatch`, `not_finished`, …) ; `verify-log` sur cette exécution ; refaire l'exécution sur une copie vérifiée | Que les scellés ou l'expert aient mal fait quoi que ce soit |
+| `RUN_RESULTS_UNREADABLE` (medium) | Le rapport de cette exécution ; réassembler avec une version plus récente de RV Report | Que l'exécution, l'élément ou l'expert soient en défaut |
+| `RUN_REVIEW_LOG_DAMAGED` (low) | `verify-log` sur cette exécution ; qui a eu accès au dossier de l'affaire | Que les résultats de l'exécution ont été modifiés |
 | `REGISTRY_MISMATCH_REPORTED` (high) | Le constat `EVIDENCE_HASH_MISMATCH_WITH_CASE` de l'exécution citée ; `verify-case --rehash` ; stockage et transferts depuis l'enregistrement | Quelle copie est l'originale, ou que quelqu'un l'ait modifiée |
 | `ITEM_NOT_EXAMINED` (low) | Si la mission couvre l'élément ; lancer l'outil d'analyse adapté | Que l'élément soit suspect |
 | `TIMELINE_SUMMARY_UNREADABLE` (medium) | Le rapport de cette chronologie ; réassembler avec une version plus récente de RV Report | Que la chronologie soit sans événement ni signal |
@@ -428,7 +430,7 @@ valeur dans `audit.jsonl`.
 | `… is not a case folder (no case.json)` | Pointez `--case-dir` sur le dossier qui contient `case.json` |
 | `mandate file … is not UTF-8 text` / `… at most 65536 are accepted` | Enregistrez la mission en texte UTF-8 ; citez l'objet, pas tout le fichier |
 | `--include-tool '…': a Rakvor tool name such as rv-pdfauth` | Utilisez les noms d'outils des dossiers `runs/` de l'affaire |
-| `warning: run excluded (not verified, not quoted): runs/…` | Voir `RUN_EXCLUDED` ci-dessus |
+| `warning: run excluded (not quoted): runs/…` | Voir `RUN_EXCLUDED` ci-dessus |
 <!-- /forge:domain -->
 
 | Message | Correction |

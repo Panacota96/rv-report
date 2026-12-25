@@ -160,9 +160,19 @@
       "shows": "The %{tool} run %{run_id} recorded that the copy of %{evidence_id} it examined does not match the hash values registered at intake.",
       "does_not_prove": "It does not show which copy is the original or that anyone altered it; its results describe that copy only."
     },
+    "RUN_RESULTS_UNREADABLE": {
+      "title": "Tool run left out: its results cannot be read by this version",
+      "shows": "The %{tool} run %{run_id} verified, but its results are in a form this version of RV Report does not read (%{reason}); none of them is quoted in this report.",
+      "does_not_prove": "It shows a limit of this version of RV Report, not a fault in the run, the evidence or the examiner. Open that run's own report, or assemble again with a newer RV Report."
+    },
+    "RUN_REVIEW_LOG_DAMAGED": {
+      "title": "The log of later viewing of a run is damaged",
+      "shows": "The review log (review.jsonl) of the %{tool} run %{run_id} does not verify. It records who viewed the run after it finished; the run's own audit log and outputs verified, and its results are quoted.",
+      "does_not_prove": "It does not show that the run's results were changed, or who damaged the log."
+    },
     "ITEM_NOT_EXAMINED": {
-      "title": "Registered item not examined by any analysis tool",
-      "shows": "%{evidence_id} (%{file}) was registered at intake but no verified run of an analysis tool examined it.",
+      "title": "Registered item not examined by any run used in this report",
+      "shows": "%{evidence_id} (%{file}) was registered at intake but no analysis run used in this report examined it.",
       "does_not_prove": "Nothing is known about its content beyond its hash values; it is not suspicious for that reason."
     },
     "TIMELINE_PREDATES_RUNS": {
@@ -314,7 +324,7 @@
     "not_examined": "not examined",
     "signals": "signals",
     "runs": "runs",
-    "run_excluded": "Run excluded (not verified, not quoted)",
+    "run_excluded": "Run excluded (not quoted; the report gives the reason)",
     "case_dir_needed": "Choose a case folder first.",
     "cert_missing": "Signing certificate not found",
     "tsa_url": "Timestamp authority URL",
@@ -379,7 +389,7 @@
       "timeline": "Summary of the latest verified RV Timeline run of the case (its own statistics report). Its signals about each item are quoted under the results.",
       "limitations": "Each tool's limitations as its runs printed them, then RV Report's own.",
       "not_examined": "Registered items that no verified run of an analysis tool examined (the intake, the timeline and this report do not examine content).",
-      "annexes": "Every tool run found in the case folder and what RV Report did with it. Excluded runs failed verification and are never quoted."
+      "annexes": "Every tool run found in the case folder and what RV Report did with it. An excluded run failed verification, or its results are in a form this version does not read; the reason is given. Excluded runs are never quoted."
     },
     "method_steps": {
       "verify_case": "verified the case log (hash chain), case.json and the evidence registry digest;",
@@ -396,11 +406,12 @@
     "mandate_quoted": "Quoted verbatim from the mandate file given by the examiner:",
     "custody_of": "Custody of %{id}",
     "custody_note": "Physical transfers, seals and signatures on paper are not in the digital record: the examiner adds them. Runs that failed verification are not used as custody evidence.",
-    "no_results": "No verified tool run reported on this item. A run that was left out is in the annex of runs, with the reason.",
+    "no_results": "No tool run used in this report covers this item. A run that was left out is in the annex of runs, with the reason.",
     "no_findings": "The tool reported no finding for this item. No finding is not proof of authenticity.",
     "no_wording": "The tool's report gives no wording for this finding (code only).",
     "quote_note": "[EN], [ES] or [FR] before a title: the tool wrote this finding only in that language; RV Report does not translate it. Re-run the tool with the report language to obtain its own wording.",
-    "no_timeline": "No verified RV Timeline run in this case: no timeline is included. A run that was left out is in the annex of runs, with the reason.",
+    "no_timeline": "No RV Timeline run could be used in this case: no timeline is included. A run that was left out is in the annex of runs, with the reason.",
+    "newer_timeline_left_out": "A later RV Timeline run was left out: this is the latest one that could be used. The reason is in the annex of runs.",
     "timeline_not_read": "The summary of this timeline run could not be read completely. A figure marked “could not be read” is unknown, not zero: see that run's own report.",
     "not_read": "could not be read",
     "timeline_runs": "%{verified} verified, %{excluded} excluded",
@@ -408,7 +419,8 @@
     "no_printed_limitation": "no printed wording could be read from the run's report",
     "all_examined": "Every registered item was examined by at least one verified analysis run.",
     "not_examined_reason": {
-      "no_analysis_run": "only registered at intake: no analysis tool examined it"
+      "no_analysis_run": "only registered at intake: no analysis tool examined it",
+      "analysis_run_left_out": "no analysis run used in this report examined it; at least one run was left out and may have (see the annex of runs)"
     },
     "not_examined_note": "Nothing is concluded about these items. Within the items examined, each tool examines only what its documentation describes.",
     "outputs_of": "%{verified} of %{recorded} recorded outputs re-hashed and identical",
@@ -489,7 +501,7 @@
       "timeline_file": "Timeline file (Timesketch)",
       "runs_found": "Runs found",
       "runs_verified": "Verified and used",
-      "runs_excluded": "Excluded (failed verification)",
+      "runs_excluded": "Excluded (reason given)",
       "runs_skipped": "Skipped",
       "run_dir": "Run folder",
       "reason": "Reason",
@@ -553,8 +565,9 @@
     "unreadable": "unreadable or not a valid run folder",
     "chain_broken": "audit chain broken or not anchored in the case log",
     "not_finished": "the run did not finish (no completed run_finished)",
-    "digest_mismatch": "an output differs from the digest recorded in its audit log",
-    "timestamp_invalid": "a timestamp token does not verify"
+    "digest_mismatch": "an output is missing or differs from the digest recorded in its audit log",
+    "timestamp_invalid": "a timestamp token does not verify",
+    "unknown_format": "the run's record verified, but this version of RV Report cannot read its results"
   },
   "skip": {
     "self": "a run of RV Report itself",

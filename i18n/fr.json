@@ -160,9 +160,19 @@
       "shows": "L'exécution %{run_id} de %{tool} a enregistré que la copie de %{evidence_id} examinée ne correspond pas aux empreintes enregistrées à la réception.",
       "does_not_prove": "Cela ne montre ni quelle copie est l'originale ni qu'elle a été modifiée ; ses résultats ne décrivent que cette copie."
     },
+    "RUN_RESULTS_UNREADABLE": {
+      "title": "Exécution écartée : cette version ne peut pas lire ses résultats",
+      "shows": "L'exécution %{run_id} de %{tool} a été vérifiée, mais ses résultats sont sous une forme que cette version de RV Report ne lit pas (%{reason}) ; aucun n'est cité dans ce rapport.",
+      "does_not_prove": "Cela montre une limite de cette version de RV Report, pas un défaut de l'exécution, de l'élément ou de l'expert. Ouvrez le rapport de cette exécution, ou réassemblez avec une version plus récente de RV Report."
+    },
+    "RUN_REVIEW_LOG_DAMAGED": {
+      "title": "Le journal des consultations ultérieures d'une exécution est endommagé",
+      "shows": "Le journal de revue (review.jsonl) de l'exécution %{run_id} de %{tool} ne se vérifie pas. Il indique qui a consulté l'exécution après sa fin ; le journal d'audit et les résultats de l'exécution ont été vérifiés, et ils sont cités.",
+      "does_not_prove": "Cela ne montre pas que les résultats de l'exécution ont été modifiés, ni qui a endommagé le journal."
+    },
     "ITEM_NOT_EXAMINED": {
-      "title": "Élément enregistré examiné par aucun outil d'analyse",
-      "shows": "%{evidence_id} (%{file}) a été enregistré à la réception mais aucune exécution vérifiée d'un outil d'analyse ne l'a examiné.",
+      "title": "Élément enregistré examiné par aucune exécution utilisée dans ce rapport",
+      "shows": "%{evidence_id} (%{file}) a été enregistré à la réception mais aucune exécution d'analyse utilisée dans ce rapport ne l'a examiné.",
       "does_not_prove": "Rien n'est connu de son contenu au-delà de ses empreintes ; il n'est pas suspect pour autant."
     },
     "TIMELINE_PREDATES_RUNS": {
@@ -314,7 +324,7 @@
     "not_examined": "non examinés",
     "signals": "signaux",
     "runs": "exécutions",
-    "run_excluded": "Exécution exclue (non vérifiée, non citée)",
+    "run_excluded": "Exécution exclue (non citée ; le rapport indique le motif)",
     "case_dir_needed": "Choisissez d'abord un dossier d'affaire.",
     "cert_missing": "Certificat de signature introuvable",
     "tsa_url": "URL de l'autorité d'horodatage",
@@ -379,7 +389,7 @@
       "timeline": "Résumé de la dernière exécution vérifiée de RV Timeline sur l'affaire (son propre rapport de statistiques). Ses signaux sur chaque élément sont cités dans les résultats.",
       "limitations": "Les limites de chaque outil telles que ses exécutions les ont imprimées, puis celles de RV Report.",
       "not_examined": "Éléments enregistrés qu'aucune exécution vérifiée d'un outil d'analyse n'a examinés (la réception, la chronologie et ce rapport n'examinent pas le contenu).",
-      "annexes": "Chaque exécution trouvée dans le dossier de l'affaire et ce que RV Report en a fait. Les exécutions exclues ont échoué à la vérification et ne sont jamais citées."
+      "annexes": "Chaque exécution trouvée dans le dossier de l'affaire et ce que RV Report en a fait. Une exécution exclue a échoué à la vérification, ou ses résultats sont sous une forme que cette version ne lit pas ; le motif est indiqué. Les exécutions exclues ne sont jamais citées."
     },
     "method_steps": {
       "verify_case": "vérifié le journal de l'affaire (chaîne de hachage), case.json et l'empreinte du registre des éléments ;",
@@ -396,11 +406,12 @@
     "mandate_quoted": "Cité mot pour mot depuis le fichier de mission fourni par l'expert :",
     "custody_of": "Possession de %{id}",
     "custody_note": "Les transferts physiques, scellés et signatures sur papier ne figurent pas dans l'enregistrement numérique : l'expert les ajoute. Les exécutions en échec de vérification ne servent pas de preuve de possession.",
-    "no_results": "Aucune exécution vérifiée n'a porté sur cet élément. Une exécution écartée figure dans l'annexe des exécutions, avec le motif.",
+    "no_results": "Aucune exécution utilisée dans ce rapport ne porte sur cet élément. Une exécution écartée figure dans l'annexe des exécutions, avec le motif.",
     "no_findings": "L'outil n'a signalé aucun constat pour cet élément. L'absence de constat ne prouve pas l'authenticité.",
     "no_wording": "Le rapport de l'outil ne donne pas de libellé pour ce constat (code seul).",
     "quote_note": "[EN], [ES] ou [FR] devant un titre : l'outil n'a écrit ce constat que dans cette langue ; RV Report ne le traduit pas. Relancez l'outil dans la langue du rapport pour obtenir son propre libellé.",
-    "no_timeline": "Aucune exécution vérifiée de RV Timeline dans cette affaire : pas de chronologie. Une exécution écartée figure dans l'annexe des exécutions, avec le motif.",
+    "no_timeline": "Aucune exécution de RV Timeline n'a pu être utilisée dans cette affaire : pas de chronologie. Une exécution écartée figure dans l'annexe des exécutions, avec le motif.",
+    "newer_timeline_left_out": "Une exécution plus récente de RV Timeline a été écartée : celle-ci est la dernière qui a pu être utilisée. Le motif figure dans l'annexe des exécutions.",
     "timeline_not_read": "Le résumé de cette chronologie n'a pas pu être lu entièrement. Un chiffre marqué « n'a pas pu être lu » est inconnu, pas nul : consultez le rapport de cette exécution.",
     "not_read": "n'a pas pu être lu",
     "timeline_runs": "%{verified} vérifiées, %{excluded} exclues",
@@ -408,7 +419,8 @@
     "no_printed_limitation": "aucun libellé imprimé n'a pu être lu dans le rapport de l'exécution",
     "all_examined": "Chaque élément enregistré a été examiné par au moins une exécution d'analyse vérifiée.",
     "not_examined_reason": {
-      "no_analysis_run": "seulement enregistré à la réception : aucun outil d'analyse ne l'a examiné"
+      "no_analysis_run": "seulement enregistré à la réception : aucun outil d'analyse ne l'a examiné",
+      "analysis_run_left_out": "aucune exécution d'analyse utilisée dans ce rapport ne l'a examiné ; au moins une exécution a été écartée et a pu l'examiner (voir l'annexe des exécutions)"
     },
     "not_examined_note": "Rien n'est conclu sur ces éléments. Pour les éléments examinés, chaque outil n'examine que ce que décrit sa documentation.",
     "outputs_of": "%{verified} sur %{recorded} sorties enregistrées recalculées et identiques",
@@ -489,7 +501,7 @@
       "timeline_file": "Fichier de chronologie (Timesketch)",
       "runs_found": "Exécutions trouvées",
       "runs_verified": "Vérifiées et utilisées",
-      "runs_excluded": "Exclues (échec de vérification)",
+      "runs_excluded": "Exclues (motif indiqué)",
       "runs_skipped": "Ignorées",
       "run_dir": "Dossier de l'exécution",
       "reason": "Motif",
@@ -553,8 +565,9 @@
     "unreadable": "illisible ou dossier d'exécution non valide",
     "chain_broken": "chaîne d'audit rompue ou non ancrée dans le journal de l'affaire",
     "not_finished": "l'exécution n'est pas terminée (pas de run_finished complet)",
-    "digest_mismatch": "une sortie diffère de l'empreinte enregistrée dans son audit",
-    "timestamp_invalid": "un jeton d'horodatage ne se vérifie pas"
+    "digest_mismatch": "une sortie manque ou diffère de l'empreinte enregistrée dans son audit",
+    "timestamp_invalid": "un jeton d'horodatage ne se vérifie pas",
+    "unknown_format": "l'enregistrement de l'exécution a été vérifié, mais cette version de RV Report ne peut pas lire ses résultats"
   },
   "skip": {
     "self": "une exécution de RV Report lui-même",

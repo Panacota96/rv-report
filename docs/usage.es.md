@@ -227,6 +227,8 @@ concluir" es el exceso que hay que evitar en un dictamen. El texto exacto impres
 | Código | Comprobar después | No concluir |
 | --- | --- | --- |
 | `RUN_EXCLUDED` (medium) | El motivo en el anexo (`chain_broken`, `digest_mismatch`, `not_finished`, …); `verify-log` sobre esa ejecución; repetir la ejecución sobre una copia verificada | Que la evidencia o el perito hicieran algo mal |
+| `RUN_RESULTS_UNREADABLE` (medium) | El informe de esa ejecución; volver a componer con una versión más reciente de RV Report | Que haya un fallo en la ejecución, la evidencia o el perito |
+| `RUN_REVIEW_LOG_DAMAGED` (low) | `verify-log` sobre esa ejecución; quién tuvo acceso a la carpeta del caso | Que los resultados de la ejecución se hayan modificado |
 | `REGISTRY_MISMATCH_REPORTED` (high) | El hallazgo `EVIDENCE_HASH_MISMATCH_WITH_CASE` de la ejecución citada; `verify-case --rehash`; almacenamiento y transferencias desde el ingreso | Qué copia es la original, o que alguien la alterara |
 | `ITEM_NOT_EXAMINED` (low) | Si el mandato cubre el elemento; ejecutar la herramienta de análisis adecuada | Que el elemento sea sospechoso |
 | `TIMELINE_SUMMARY_UNREADABLE` (medium) | El informe de esa línea de tiempo; volver a componer con una versión más reciente de RV Report | Que la línea de tiempo carezca de eventos o señales |
@@ -426,7 +428,7 @@ salida 3. Un solo archivo en PowerShell: `(Get-FileHash <file> -Algorithm SHA256
 | `… is not a case folder (no case.json)` | Apunte `--case-dir` a la carpeta que contiene `case.json` |
 | `mandate file … is not UTF-8 text` / `… at most 65536 are accepted` | Guarde el mandato como texto UTF-8; cite el objeto, no todo el archivo |
 | `--include-tool '…': a Rakvor tool name such as rv-pdfauth` | Use los nombres de herramienta de las carpetas `runs/` del caso |
-| `warning: run excluded (not verified, not quoted): runs/…` | Vea `RUN_EXCLUDED` arriba |
+| `warning: run excluded (not quoted): runs/…` | Vea `RUN_EXCLUDED` arriba |
 <!-- /forge:domain -->
 
 | Mensaje | Solución |

@@ -396,6 +396,12 @@ fn results_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
     b
 }
 
+/// Whether a later RV Timeline run than the one used was excluded (run ids start with their date and time).
+fn newer_timeline_left_out(runs: &[RunAnnex], used: &str) -> bool {
+    runs.iter()
+        .any(|a| a.status == "excluded" && a.tool == "rv-timeline" && a.run_id.as_str() > used)
+}
+
 fn timeline_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
     let mut b = vec![para(x(c, "intro.timeline"))];
     match &r.timeline {
@@ -410,6 +416,9 @@ fn timeline_blocks(c: &Catalog, r: &ExpertReport) -> Vec<Value> {
                     .collect::<Vec<_>>()
                     .join(" · ")
             });
+            if newer_timeline_left_out(&r.annexes.runs, &t.run_id) {
+                b.push(note(x(c, "newer_timeline_left_out")));
+            }
             if !t.complete() {
                 b.push(note(x(c, "timeline_not_read")));
             }
@@ -827,5 +836,31 @@ pub fn expert_pdf(
             pdf::render(&blocks, &meta, Some(&f))
         }
         None => pdf::render(&blocks, &meta, None),
+    }
+}
+
+#[cfg(test)]
+mod timeline_tests {
+    use super::*;
+
+    #[test]
+    fn only_a_later_excluded_timeline_run_is_named() {
+        let run = |tool: &str, status: &str, id: &str| RunAnnex {
+            tool: tool.into(),
+            status: status.into(),
+            run_id: id.into(),
+            ..Default::default()
+        };
+        let used = "20261101T100000Z-aaaaaa";
+        let later = "20261102T100000Z-bbbbbb";
+        let check = |r| newer_timeline_left_out(&[run("rv-timeline", "verified", used), r], used);
+        assert!(check(run("rv-timeline", "excluded", later)));
+        assert!(!check(run("rv-timeline", "skipped", later)));
+        assert!(!check(run("rv-pdfauth", "excluded", later)));
+        assert!(!check(run(
+            "rv-timeline",
+            "excluded",
+            "20261031T100000Z-cccccc"
+        )));
     }
 }

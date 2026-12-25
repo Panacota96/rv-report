@@ -119,7 +119,8 @@ steps; a file changed between them fails the second digest check and the run is 
 For each verified run, every recorded `reports/items/*/technical.json` is read. Its `schema` must be
 `rakvor.item-technical/1`, with a list of findings that each have a code and one of the four severities, and the run
 must have recorded a `reports/statistics.json` with the tool's limitations. Otherwise the run is excluded as
-`unreadable` with the file named: results that cannot be read are never taken for "no finding". For each `findings[n]` the model keeps `code`, `severity`, `params` (strings),
+`unknown_format` (signal `RUN_RESULTS_UNREADABLE`) with the file named: results that cannot be read are never taken
+for "no finding". For each `findings[n]` the model keeps `code`, `severity`, `params` (strings),
 `text.<lang>.{title, shows, does_not_prove}` exactly, the pointer `/findings/<n>`, and the source
 `{file: runs/<tool>/<run>/reports/items/<folder>/technical.json, sha256}` (the SHA-256 recorded by the run's audit
 log). The evidence id comes from `item.evidence_id`, else from the run's audit (`evidence_verified_against_case`,
@@ -156,6 +157,8 @@ of a quoted non-timeline run (both parsed with `jiff::Timestamp`).
 | Code | Severity | Condition |
 | --- | --- | --- |
 | `RUN_EXCLUDED` | medium | a run failed verification (one per run) |
+| `RUN_RESULTS_UNREADABLE` | medium | a run verified, but its results are in a form this version does not read (reason `unknown_format`) |
+| `RUN_REVIEW_LOG_DAMAGED` | low | a verified run's `review.jsonl` does not verify (`review_log_problem` in `run_verified`); it does not exclude the run, as in RV Timeline |
 | `REGISTRY_MISMATCH_REPORTED` | high | a verified run recorded `match: false` for an item it quoted |
 | `ITEM_NOT_EXAMINED` | low | B4 |
 | `TIMELINE_SUMMARY_UNREADABLE` | medium | a figure of the timeline summary is missing or not a number (`null` in `expert-report.json`, never 0) |
@@ -515,8 +518,8 @@ stateDiagram-v2
 ```
 
 - A verified run shows the **record** is intact since the tool wrote it, not that the tool's analysis is right.
-- An excluded run shows its record cannot be relied on as written, not that the evidence or the examiner did
-  anything wrong.
+- An excluded run shows its record cannot be relied on as written, or that this version cannot read its results
+  (`unknown_format`), not that the evidence or the examiner did anything wrong.
 - A quoted finding proves what the quoting tool says it proves and no more ("does not prove" is printed with it).
 - An item listed as not examined is not suspicious; one with no findings is not authentic for that reason.
 - The legal structure and references are drafts to be verified by counsel.

@@ -392,7 +392,8 @@ pub struct RunAnnex {
 pub struct NotExamined {
     pub evidence_id: String,
     pub path: String,
-    /// `no_analysis_run` (only the intake saw it).
+    /// `no_analysis_run` (only the intake saw it) or `analysis_run_left_out` (none that could be used; one that was
+    /// left out may have examined it).
     pub reason: String,
 }
 

@@ -163,7 +163,7 @@
     "RUN_RESULTS_UNREADABLE": {
       "title": "Ejecución descartada: esta versión no puede leer sus resultados",
       "shows": "La ejecución %{run_id} de %{tool} se verificó, pero sus resultados están en una forma que esta versión de RV Report no lee (%{reason}); ninguno se cita en este dictamen.",
-      "does_not_prove": "Muestra un límite de esta versión de RV Report, no un fallo de la ejecución, de la evidencia o del perito. Abra el informe de esa ejecución, o vuelva a componer con una versión más reciente de RV Report."
+      "does_not_prove": "Muestra un límite de esta versión de RV Report, y no es por sí mismo señal de un fallo de la ejecución, de la evidencia o del perito. Abra el informe de esa ejecución, o vuelva a componer con una versión más reciente de RV Report."
     },
     "RUN_REVIEW_LOG_DAMAGED": {
       "title": "El registro de consultas posteriores de una ejecución está dañado",

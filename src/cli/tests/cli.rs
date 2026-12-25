@@ -868,6 +868,10 @@ fn tool_filters_skip_runs_and_widen_what_was_not_examined() {
         .map(|n| n["evidence_id"].as_str().unwrap())
         .collect();
     assert_eq!(ids, vec!["E0001", "E0002", "E0003"]);
+    // The report never says that no tool examined them: the runs of other tools were left out by the option.
+    for n in report["not_examined"].as_array().unwrap() {
+        assert_eq!(n["reason"], "analysis_run_left_out", "{n}");
+    }
     assert!(report["timeline"].is_null());
 }
 

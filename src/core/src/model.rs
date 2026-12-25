@@ -368,7 +368,8 @@ pub struct RunAnnex {
     pub run_dir: String,
     /// `verified`, `excluded` or `skipped`.
     pub status: String,
-    /// Excluded: `unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`;
+    /// Excluded: `unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`,
+    /// `unknown_format`;
     /// skipped: `self`, `verification`, `tool_filter`, `superseded`. Empty when verified.
     #[serde(default)]
     pub reason: String,

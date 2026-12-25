@@ -617,11 +617,14 @@ pub fn assemble(
     let mut signals: Vec<ReportSignal> = Vec::new();
     let mut analysis_left_out = false;
     for (i, r) in discovered.into_iter().enumerate() {
+        // Whether leaving this run out can leave an item without the tool that examined it.
+        let analysis = r.role != "intake" && !NOT_EXAMINING_TOOLS.contains(&r.tool.as_str());
         let skip = if r.tool == ctx.tool_name {
             Some("self")
         } else if VERIFICATION_TOOLS.contains(&r.tool.as_str()) {
             Some("verification")
         } else if filtered_out(&r.tool, &opts.include_tools, &opts.exclude_tools) {
+            analysis_left_out |= analysis;
             Some("tool_filter")
         } else {
             None
@@ -696,8 +699,7 @@ pub fn assemble(
                 d["detail"] = json!(e.detail);
                 notes.push(("run_excluded".into(), Some(r.run_dir.clone()), d));
                 on_run(i as u64 + 1, total, &r.run_dir, "excluded");
-                analysis_left_out |=
-                    r.role != "intake" && !NOT_EXAMINING_TOOLS.contains(&r.tool.as_str());
+                analysis_left_out |= analysis;
                 let code = if e.reason == UNKNOWN_FORMAT {
                     "RUN_RESULTS_UNREADABLE"
                 } else {

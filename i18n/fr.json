@@ -163,7 +163,7 @@
     "RUN_RESULTS_UNREADABLE": {
       "title": "Exécution écartée : cette version ne peut pas lire ses résultats",
       "shows": "L'exécution %{run_id} de %{tool} a été vérifiée, mais ses résultats sont sous une forme que cette version de RV Report ne lit pas (%{reason}) ; aucun n'est cité dans ce rapport.",
-      "does_not_prove": "Cela montre une limite de cette version de RV Report, pas un défaut de l'exécution, de l'élément ou de l'expert. Ouvrez le rapport de cette exécution, ou réassemblez avec une version plus récente de RV Report."
+      "does_not_prove": "Cela montre une limite de cette version de RV Report, et n'est pas en soi le signe d'un défaut de l'exécution, de l'élément ou de l'expert. Ouvrez le rapport de cette exécution, ou réassemblez avec une version plus récente de RV Report."
     },
     "RUN_REVIEW_LOG_DAMAGED": {
       "title": "Le journal des consultations ultérieures d'une exécution est endommagé",

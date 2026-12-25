@@ -163,7 +163,7 @@
     "RUN_RESULTS_UNREADABLE": {
       "title": "Tool run left out: its results cannot be read by this version",
       "shows": "The %{tool} run %{run_id} verified, but its results are in a form this version of RV Report does not read (%{reason}); none of them is quoted in this report.",
-      "does_not_prove": "It shows a limit of this version of RV Report, not a fault in the run, the evidence or the examiner. Open that run's own report, or assemble again with a newer RV Report."
+      "does_not_prove": "It shows a limit of this version of RV Report, and is not by itself a sign of a fault in the run, the evidence or the examiner. Open that run's own report, or assemble again with a newer RV Report."
     },
     "RUN_REVIEW_LOG_DAMAGED": {
       "title": "The log of later viewing of a run is damaged",

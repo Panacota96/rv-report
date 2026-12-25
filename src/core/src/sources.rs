@@ -9,8 +9,8 @@
 //! verified RunRef ──► RunData::json / text (only files the audit log records, digest re-checked when read)
 //! ```
 //!
-//! Exclusion reasons: `unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`
-//! (i18n `exclusion.<reason>`). A run that fails is never read by the assembler.
+//! Exclusion reasons: `unreadable`, `chain_broken`, `not_finished`, `digest_mismatch`, `timestamp_invalid`,
+//! `unknown_format` (i18n `exclusion.<reason>`). A run that fails is never read by the assembler.
 
 #![forbid(unsafe_code)]
 

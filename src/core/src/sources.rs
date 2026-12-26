@@ -124,6 +124,22 @@ pub fn read_jsonl(p: &Path) -> Result<(Entries, Vec<u8>), String> {
     Ok((out, bytes))
 }
 
+/// Why `first`, the first entry of the log in the folder of `run`, is not of that run. On Windows `runs/<tool>/r1` and
+/// `runs/<TOOL>/R1` open one folder: without this, a false announcement would have the run read twice.
+fn other_run(first: &Map<String, Value>, run: &RunRef) -> Option<String> {
+    let said = |v: &Value| v.as_str().unwrap_or_default().to_string();
+    let id = first.get("run_id").map(said).unwrap_or_default();
+    let tool = first.get("details").map(|d| said(&d["tool"]));
+    // A first entry without a tool is judged by its run ID alone.
+    let tool = tool.filter(|t| !t.is_empty()).unwrap_or(run.tool.clone());
+    (id != run.run_id || tool != run.tool).then(|| {
+        format!(
+            "logs/audit.jsonl is of run {id:?} of {tool}, not of {:?} of {}",
+            run.run_id, run.tool
+        )
+    })
+}
+
 /// Hash chain of an audit.jsonl or case-log.jsonl (`seq` 1, 2, …; `prev_entry_hash`; `entry_hash` over the
 /// canonical JSON without `entry_hash`).
 pub fn check_chain(entries: &[(usize, Map<String, Value>)]) -> Result<(), String> {
@@ -515,18 +531,10 @@ impl RunData {
         if audit.is_empty() {
             return Err(err("unreadable", "logs/audit.jsonl is empty"));
         }
-        // On Windows `runs/<tool>/r1` and `runs/<tool>/R1` are one folder: the log says whose it is.
-        let own = s(at(&audit[0].1, "run_id"));
-        if own != run.run_id {
-            return Err(err(
-                "unreadable",
-                format!(
-                    "logs/audit.jsonl is of run {own:?}, not of {:?}",
-                    run.run_id
-                ),
-            ));
-        }
         check_chain(&audit).map_err(|e| err("chain_broken", format!("logs/audit.jsonl {e}")))?;
+        if let Some(e) = other_run(&audit[0].1, run) {
+            return Err(err("unreadable", e));
+        }
         let mut digests = BTreeMap::new();
         let mut items: BTreeMap<u64, RunItem> = BTreeMap::new();
         for (_, e) in &audit {
@@ -723,6 +731,40 @@ mod tests {
     }
 
     /// A folder announced under the name of another tool is refused, and the run it belongs to is still listed.
+    #[test]
+    fn a_log_of_another_run_is_told_apart() {
+        let row = |tool: &str, run_id: &str| RunRef {
+            tool: tool.into(),
+            run_id: run_id.into(),
+            ..Default::default()
+        };
+        let first = |v: Value| v.as_object().unwrap().clone();
+        let log = first(serde_json::json!({"run_id": "R2", "details": {"tool": "rv-imgauth"}}));
+        assert_eq!(other_run(&log, &row("rv-imgauth", "R2")), None);
+        for (tool, id) in [("RV-Imgauth", "R2"), ("rv-imgauth", "r2"), ("rv-hub", "R2")] {
+            let why = other_run(&log, &row(tool, id)).unwrap();
+            assert!(why.contains("is of run \"R2\" of rv-imgauth"), "{why}");
+        }
+        let old = first(serde_json::json!({"run_id": "R2", "details": {}}));
+        assert_eq!(other_run(&old, &row("rv-imgauth", "R2")), None);
+        assert!(other_run(&Map::new(), &row("rv-imgauth", "R2")).is_some());
+    }
+
+    #[test]
+    fn an_announcement_without_tool_or_run_id_is_refused() {
+        let d = tempfile::tempdir().unwrap();
+        for (tool, id) in [("rv-imgauth", ""), ("", "R2")] {
+            let run = RunRef {
+                tool: tool.into(),
+                run_id: id.into(),
+                run_dir: "runs/rv-imgauth/R2".into(),
+                ..Default::default()
+            };
+            let why = refused(d.path(), &run).unwrap();
+            assert!(format!("{why:?}").contains("names no tool or no run ID"));
+        }
+    }
+
     #[test]
     fn a_folder_announced_for_another_tool_is_refused() {
         let d = tempfile::tempdir().unwrap();

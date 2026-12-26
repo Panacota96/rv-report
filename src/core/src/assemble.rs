@@ -736,7 +736,9 @@ pub fn assemble(
         let superseded =
             r.run.tool == TIMELINE_TOOL && Some(&r.run.run_id) != latest_timeline.as_ref();
         if superseded {
-            if let Some(a) = annex.iter_mut().find(|a| a.run_dir == r.run.run_dir) {
+            if let Some(a) = annex.iter_mut().find(|a| {
+                (&a.run_dir, &a.tool, &a.run_id) == (&r.run.run_dir, &r.run.tool, &r.run.run_id)
+            }) {
                 a.status = "skipped".into();
                 a.reason = "superseded".into();
                 a.detail = latest_timeline.clone().unwrap_or_default();

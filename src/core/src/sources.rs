@@ -180,6 +180,10 @@ pub fn refused(case_dir: &Path, run: &RunRef) -> Option<ReadError> {
         };
         return Some(bad(why));
     }
+    // Not compared when empty: the same run would be read once more.
+    if run.tool.is_empty() || run.run_id.is_empty() {
+        return Some(bad("the case log names no tool or no run ID for it".into()));
+    }
     run_folder(case_dir, &run.run_dir, &run.tool, &run.run_id)
         .and_then(|_| without_links(case_dir, &format!("{}/logs/audit.jsonl", run.run_dir)))
         .err()
@@ -511,6 +515,17 @@ impl RunData {
         if audit.is_empty() {
             return Err(err("unreadable", "logs/audit.jsonl is empty"));
         }
+        // On Windows `runs/<tool>/r1` and `runs/<tool>/R1` are one folder: the log says whose it is.
+        let own = s(at(&audit[0].1, "run_id"));
+        if own != run.run_id {
+            return Err(err(
+                "unreadable",
+                format!(
+                    "logs/audit.jsonl is of run {own:?}, not of {:?}",
+                    run.run_id
+                ),
+            ));
+        }
         check_chain(&audit).map_err(|e| err("chain_broken", format!("logs/audit.jsonl {e}")))?;
         let mut digests = BTreeMap::new();
         let mut items: BTreeMap<u64, RunItem> = BTreeMap::new();
@@ -721,7 +736,7 @@ mod tests {
                 "details": {"tool": tool, "run_dir": "runs/rv-imgauth/R2"}})
             .to_string()
         };
-        let log = ["rv-hub", "rv-pdfauth", "rv-imgauth", "rv-imgauth"]
+        let log = ["rv-hub", "", "rv-imgauth", "rv-imgauth"]
             .map(line)
             .join("\n");
         std::fs::write(case.join("case-log.jsonl"), log).unwrap();
@@ -730,14 +745,7 @@ mod tests {
             .iter()
             .map(|r| (r.tool.as_str(), refused(case, r).is_some()))
             .collect();
-        assert_eq!(
-            seen,
-            [
-                ("rv-hub", true),
-                ("rv-pdfauth", true),
-                ("rv-imgauth", false)
-            ]
-        );
+        assert_eq!(seen, [("rv-hub", true), ("", true), ("rv-imgauth", false)]);
     }
 
     #[test]

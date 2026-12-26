@@ -104,7 +104,7 @@ impl ReportApp {
         let dir = args.case_dir.or_else(|| {
             args.inputs
                 .into_iter()
-                .find(|p| p.join("case.json").is_file())
+                .find(|p| std::fs::symlink_metadata(p.join("case.json")).is_ok())
         });
         if let Some(dir) = dir {
             app.state.set_case_dir_from_launcher(&dir);

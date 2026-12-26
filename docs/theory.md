@@ -211,6 +211,7 @@ What `verify-log` prints for the three variants (real output):
 
 ```text
 original           OK  3 entries, chain intact: ./audit.jsonl                                        exit 0
+                       truncation not detectable without a timestamp or case record
 #2 edited          BROKEN  - line 2: entry_hash does not match its content (edited entry)            exit 3
 #2 deleted         BROKEN  - line 2: sequence 3 where 2 was expected (deleted or re-ordered entry)
                            - line 2: prev_entry_hash does not link to the previous entry             exit 3
@@ -249,7 +250,7 @@ time it was written; a signed PDF report binds that head to the examiner's key.
 
 | Anchor found | Check | Result line |
 | --- | --- | --- |
-| `timestamp-<K>.json` | entry `#K` exists and its hash is the token's imprint; every `timestamp_obtained` entry still has its token file | `truncation: entries up to #K are anchored by the RFC 3161 timestamp (…); n entries after it (…) cannot be proven complete` |
+| `timestamp-<K>.json` | entry `#K` exists and its hash is the token's imprint; every `timestamp_obtained` entry still has its token file | with `--tsa-ca`: `truncation: entries up to #K are anchored by the RFC 3161 timestamp (…); n entries after it (…) cannot be proven complete` |
 | run in `<CASE>/runs/<tool>/<RUN-ID>/logs` | `run_finished` in the case log: entry `#M` = `audit_entries` exists with hash `audit_head`; only `timestamp_obtained` after it | `truncation: the final entry #M is anchored by the case log (run_finished)` |
 | neither | — | `truncation not detectable without a timestamp or case record` |
 
@@ -357,8 +358,8 @@ registered more than once (its content changed between intakes, so it received a
 latest registration; the earlier ids are listed as superseded. A difference is a problem (exit 3); an unreachable
 or unreadable file is a warning, because evidence copies often live on another workstation.
 
-What `verify-case` does **not** do: validate the TSA certificate chain (it checks each token's TSA signature;
-the chain needs `verify-log --tsa-ca`, B8), or prove that the registry's first content equals
+What `verify-case` does **not** do: validate the TSA certificate chain without `--tsa-ca <CA bundle>` (it then checks
+each token's TSA signature only and says so, B8), or prove that the registry's first content equals
 the original source.
 
 ## B8 RFC 3161 trusted timestamp
@@ -410,7 +411,7 @@ from the worked example of B6, example nonce):
   the TSTInfo, and an ESS signing-certificate (v1 or v2) matching that certificate; the RSA PKCS#1 v1.5 signature
   over the signed attributes verifies; and the certificate's extended key usage is critical and contains only
   `id-kp-timeStamping` (RFC 3161 §2.3, as rv-certcheck and OpenSSL's `timestampsign` purpose). Any failure ("signature value does not verify") fails the log (exit 3).
-- The **TSA certificate chain** is validated only by `verify-log --tsa-ca <CA bundle>` (PEM or DER): a path from
+- The **TSA certificate chain** is validated only with `--tsa-ca <CA bundle>` (`verify-log` and `verify-case`; PEM or DER): a path from
   the TSA certificate, through the certificates in the token, to one of the bundle's certificates, trying every
   candidate issuer and anchor (cross-signed intermediates, renewed anchors, self-issued key-rollover
   intermediates; at most 8 deep, no loops) and accepting a path only if (an RFC 5280 subset, `trust::check_path`):

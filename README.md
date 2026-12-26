@@ -104,6 +104,7 @@ The six common tasks, step by step, and every button of the desktop app: [docs/q
 | [docs/reports.md](docs/reports.md) | The report per section and per jurisdiction, signals, schemas |
 | [docs/theory.md](docs/theory.md) | Plain-language part and expert part (verification, quoting, custody) |
 | [docs/admissibility.md](docs/admissibility.md) | Draft legal mapping (Colombia, France/EU, ISO, US/UK), gaps, examiner checklist |
+| [docs/contracts.md](docs/contracts.md) | The formats shared by all Rakvor tools: who writes each file, who reads it, rules for both |
 | [docs/case-folder.md](docs/case-folder.md) | What is read and written in the case folder, which runs are used |
 | [docs/usage-cli.md](docs/usage-cli.md) | Every command and option (generated from `--help`) |
 | [docs/usage-gui.md](docs/usage-gui.md) | The desktop app |

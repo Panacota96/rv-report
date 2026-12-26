@@ -118,6 +118,8 @@ Output on the sample case after the assembly of 2.2 (four tool runs and one repo
 ```text
 OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
     outputs: 217 verified of 217 recorded by the runs' audit logs
+    final case-log entry: #12 9f2c…
+    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
 ```
 
 Every Rakvor tool has `verify-case` and they agree (a case written by the Rust build verifies with the Python
@@ -142,6 +144,10 @@ OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verif
 The sample evidence was registered on drive `R:`, so on another workstation every item is a warning; with the
 evidence reachable, the line reads `re-hashed N of N registered items: N match the registry`. A file that differs is listed as `E0002 <path>: sha256 differs from the registry (registered …, now …)` and the
 exit code is 3; a file not reachable from this workstation is a warning, not a failure.
+
+A path on a network share was written by whoever created the case, so no tool opens it by itself. `verify-case`
+names it and opens it only with `--allow-network-paths`. A run that takes its evidence from the registry stops and
+says which item it is: add that file, or its folder, to the inputs.
 
 ### 2.5 The same from the desktop app
 
@@ -330,7 +336,7 @@ rv-report verify-log case\runs\rv-report\20261130T224417Z-66609f\logs
 The `truncation:` line says what vouches for the length of the log. That run (on a copy of the sample case) was
 assembled offline and timestamped afterwards with `rv-report timestamp`, so one entry follows the audit head that
 the case log recorded. A run timestamped during the assembly prints `truncation: the final entry #N is anchored by
-the case log (run_finished)`. A log shorter than its timestamp or case record is `BROKEN` (`truncated: …`, exit 3).
+the case log (run_finished)`. A timestamp itself anchors entries only with `--tsa-ca`, because anyone can make one. A log shorter than its timestamp or case record is `BROKEN` (`truncated: …`, exit 3).
 
 The `outputs:` line is the re-hash of every file the log says the run wrote (the expert report, each item's reports,
 the statistics reports, `hashes.csv`, `environment.json`), with every algorithm the log recorded; the latest entry
@@ -341,6 +347,8 @@ BROKEN  …\logs\audit.jsonl
   - output reports/expert-report.es.pdf: missing (recorded by audit entry #18): deleted or moved after the run
   - output reports/statistics.json: sha256 differs from audit entry #27 (recorded 60b3…, now bce5…): edited or replaced after the run
     outputs: 50 verified of 52 recorded (sha256), 1 missing, 1 changed
+    final case-log entry: #12 9f2c…
+    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
 ```
 
 A recorded path that is absolute, contains `..`, or resolves outside the run folder through a symlink or junction is

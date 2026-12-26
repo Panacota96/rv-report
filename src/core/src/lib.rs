@@ -12,6 +12,7 @@ pub mod analyzer;
 pub mod assemble;
 pub mod audit;
 pub mod case;
+pub mod casepath;
 pub mod env;
 pub mod events;
 pub mod hash;

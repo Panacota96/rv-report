@@ -312,6 +312,8 @@ La révocation du certificat de la TSA n'est jamais contrôlée.
    ```text
    OK  case RV-REPORT-SAMPLE: 16 case-log entries, 4 registered items, 7 runs verified: case
        outputs: 321 verified of 321 recorded by the runs' audit logs
+       final case-log entry: #16 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **Ce qu'elle écrit :** rien. Elle lit seulement.
@@ -320,7 +322,10 @@ La révocation du certificat de la TSA n'est jamais contrôlée.
 d'audit de chaque exécution (de tous les outils Rakvor) et chaque sortie enregistrée sont intacts. Les avertissements
 sont affichés mais ne font pas échouer le contrôle : sur l'exemple, `--rehash` affiche
 `re-hashed 0 of 4 registered items` et un avertissement `not reachable from this workstation` par élément, car les
-scellés ont été enregistrés sur un autre lecteur. `BROKEN` (code de sortie 3) liste chaque contrôle échoué. Le code de
+scellés ont été enregistrés sur un autre lecteur. Un dossier d'exécution que le journal de l'affaire n'annonce pas, ou une exécution terminée
+dont la fin y manque, est aussi un problème. Les éléments enregistrés sur un chemin réseau sont nommés, pas ouverts,
+sauf si vous ajoutez `--allow-network-paths` : ce chemin a été écrit par la personne qui a créé l'affaire. Ajoutez
+`--tsa-ca <fichier de CA>` pour vérifier aussi qui a émis les horodatages ; sans lui, c'est un avertissement. `BROKEN` (code de sortie 3) liste chaque contrôle échoué. Le code de
 sortie 1 signifie que le dossier n'est pas un dossier d'affaire (pas de `case.json`).
 
 ## Tâche 6 : Ajouter l'horodatage après un travail hors ligne

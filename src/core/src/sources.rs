@@ -15,6 +15,8 @@
 #![forbid(unsafe_code)]
 
 use crate::audit::{GENESIS, entry_hash};
+pub use crate::casepath::safe_run_dir;
+use crate::casepath::without_links;
 use crate::hash::{HashAlgo, hash_bytes};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
@@ -70,18 +72,10 @@ pub struct Verified {
     pub review_problem: Option<String>,
 }
 
-fn read_json_file(p: &Path) -> Result<Value, String> {
+fn read_json_file(case_dir: &Path, rel: &str) -> Result<Value, String> {
+    let p = &without_links(case_dir, rel)?;
     let t = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
     serde_json::from_str(&t).map_err(|e| format!("{}: not valid JSON ({e})", p.display()))
-}
-
-/// A run folder path from the case log, accepted only when it is relative, below `runs/` and free of `..`.
-pub fn safe_run_dir(rel: &str) -> bool {
-    let p = Path::new(rel);
-    rel.starts_with("runs/")
-        && !rel.contains('\\')
-        && p.components().all(|c| matches!(c, Component::Normal(_)))
-        && p.components().count() == 3
 }
 
 /// An output path recorded in an audit log, accepted only when it is relative, uses forward slashes, has no `..`,
@@ -174,7 +168,7 @@ fn action(e: &Map<String, Value>) -> &str {
 /// Lists every run recorded in the case folder: runs announced by `run_started` in case-log.jsonl (in log order),
 /// then run folders under runs/<tool>/<run>/ the log does not announce. Err when it is not a case folder.
 pub fn discover_runs(case_dir: &Path) -> Result<Vec<RunRef>, ReadError> {
-    let case = read_json_file(&case_dir.join("case.json")).map_err(|e| err("unreadable", e))?;
+    let case = read_json_file(case_dir, "case.json").map_err(|e| err("unreadable", e))?;
     if case["schema"] != CASE_SCHEMA {
         return Err(err(
             "unreadable",
@@ -182,7 +176,7 @@ pub fn discover_runs(case_dir: &Path) -> Result<Vec<RunRef>, ReadError> {
         ));
     }
     let mut runs: Vec<RunRef> = Vec::new();
-    if let Ok((log, _)) = read_jsonl(&case_dir.join("case-log.jsonl")) {
+    if let Ok((log, _)) = without_links(case_dir, "case-log.jsonl").and_then(|p| read_jsonl(&p)) {
         for (_, e) in &log {
             let d = at(e, "details");
             let run_dir = s(&d["run_dir"]).to_string();
@@ -215,17 +209,25 @@ pub fn discover_runs(case_dir: &Path) -> Result<Vec<RunRef>, ReadError> {
         }
     }
     let mut extra = Vec::new();
-    for t in std::fs::read_dir(case_dir.join("runs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-    {
-        if !t.path().is_dir() {
+    let runs_dir = without_links(case_dir, "runs").map_err(|e| err("unreadable", e))?;
+    // A link in the place of a folder is listed, not followed: reading it says so.
+    let folder_or_link =
+        |e: &std::fs::DirEntry| e.file_type().is_ok_and(|t| t.is_dir() || t.is_symlink());
+    for t in std::fs::read_dir(runs_dir).into_iter().flatten().flatten() {
+        if !folder_or_link(&t) {
             continue;
         }
         let tool = t.file_name().to_string_lossy().into_owned();
+        if t.file_type().is_ok_and(|t| t.is_symlink()) {
+            extra.push(RunRef {
+                run_dir: format!("runs/{tool}"),
+                tool,
+                ..Default::default()
+            });
+            continue;
+        }
         for r in std::fs::read_dir(t.path()).into_iter().flatten().flatten() {
-            if !r.path().is_dir() {
+            if !folder_or_link(&r) {
                 continue;
             }
             let run_id = r.file_name().to_string_lossy().into_owned();
@@ -233,7 +235,8 @@ pub fn discover_runs(case_dir: &Path) -> Result<Vec<RunRef>, ReadError> {
             if runs.iter().any(|x| x.run_dir == run_dir) {
                 continue;
             }
-            let version = read_jsonl(&r.path().join("logs/audit.jsonl"))
+            let version = without_links(case_dir, &format!("{run_dir}/logs/audit.jsonl"))
+                .and_then(|p| read_jsonl(&p))
                 .ok()
                 .and_then(|(l, _)| {
                     l.into_iter()
@@ -268,7 +271,8 @@ pub fn verify_run(case_dir: &Path, run: &RunRef) -> Result<Verified, ReadError> 
         return Err(err("not_finished", "the run was cancelled"));
     }
     // The case log: intact, announces the run as completed, and holds the run's final audit head.
-    let (log, _) = read_jsonl(&case_dir.join("case-log.jsonl"))
+    let (log, _) = without_links(case_dir, "case-log.jsonl")
+        .and_then(|p| read_jsonl(&p))
         .map_err(|e| err("unreadable", format!("case-log.jsonl: {e}")))?;
     check_chain(&log).map_err(|e| err("chain_broken", format!("case-log.jsonl {e}")))?;
     let announced = log
@@ -460,6 +464,9 @@ impl RunData {
                 format!("run folder {:?} is not runs/<tool>/<run>", run.run_dir),
             ));
         }
+        // Looked at before anything is opened: a link is not followed, wherever it leads.
+        without_links(case_dir, &format!("{}/logs/audit.jsonl", run.run_dir))
+            .map_err(|e| err("unreadable", format!("{}: {e}", run.run_dir)))?;
         let dir = case_dir.join(&run.run_dir);
         let case_root = std::fs::canonicalize(case_dir)
             .map_err(|e| err("unreadable", format!("{}: {e}", case_dir.display())))?;
@@ -535,7 +542,9 @@ impl RunData {
                 format!("{rel}: not a path inside the run folder"),
             ));
         }
-        let path = contained(&self.root, &self.dir.join(rel)).map_err(|_| {
+        let path =
+            without_links(&self.dir, rel).map_err(|e| err("unreadable", format!("{rel}: {e}")))?;
+        let path = contained(&self.root, &path).map_err(|_| {
             err(
                 "unreadable",
                 format!("{rel}: resolves outside the run folder (symlink), not read"),
@@ -640,6 +649,34 @@ mod tests {
         assert_eq!(folder_index("100000-x"), Some(100_000));
         assert_eq!(folder_index("0003-x"), None);
         assert_eq!(folder_index("photo.jpg"), None);
+    }
+
+    /// A linked tool folder and a linked run folder are listed and refused, never followed.
+    #[test]
+    fn linked_run_folders_are_named_and_not_read() {
+        let d = tempfile::tempdir().unwrap();
+        let case = d.path().join("case");
+        let far = d.path().join("elsewhere");
+        std::fs::create_dir_all(far.join("R1").join("logs")).unwrap();
+        std::fs::write(far.join("R1").join("logs").join("audit.jsonl"), "{}\n").unwrap();
+        std::fs::create_dir_all(case.join("runs").join("rv-pdfauth")).unwrap();
+        let text = serde_json::json!({"schema": CASE_SCHEMA}).to_string();
+        std::fs::write(case.join("case.json"), text).unwrap();
+        let link = crate::casepath::tests::link_dir;
+        link(&far, &case.join("runs").join("rv-imgauth"));
+        link(
+            &far.join("R1"),
+            &case.join("runs").join("rv-pdfauth").join("R1"),
+        );
+        let runs = discover_runs(&case).unwrap();
+        let dirs: Vec<&str> = runs.iter().map(|r| r.run_dir.as_str()).collect();
+        assert_eq!(dirs, ["runs/rv-imgauth", "runs/rv-pdfauth/R1"]);
+        for r in &runs {
+            let e = RunData::load(&case, r).err().unwrap();
+            assert_eq!(e.reason, "unreadable", "{}", e.detail);
+        }
+        let e = RunData::load(&case, &runs[1]).err().unwrap();
+        assert!(e.detail.contains("is a link, not followed"), "{}", e.detail);
     }
 
     #[test]

@@ -109,6 +109,7 @@ Las seis tareas habituales, paso a paso, y cada botón de la aplicación de escr
 | [docs/reports.md](docs/reports.md) | El dictamen por sección y por jurisdicción, señales, esquemas (en inglés) |
 | [docs/theory.md](docs/theory.md) | Parte en lenguaje sencillo y parte pericial (verificación, citas, custodia) (en inglés) |
 | [docs/admissibility.md](docs/admissibility.md) | Borrador de correspondencia legal (Colombia, Francia/UE, ISO, EE. UU./Reino Unido), brechas, lista de control del perito (en inglés) |
+| [docs/contracts.md](docs/contracts.md) | Los formatos que comparten todas las herramientas Rakvor: quién escribe cada archivo, quién lo lee y las reglas para ambos (en inglés) |
 | [docs/case-folder.md](docs/case-folder.md) | Qué se lee y se escribe en la carpeta del caso, qué ejecuciones se usan (en inglés) |
 | [docs/usage-cli.md](docs/usage-cli.md) | Cada comando y opción (generado desde `--help`, en inglés) |
 | [docs/usage-gui.es.md](docs/usage-gui.es.md) | La aplicación de escritorio |

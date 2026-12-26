@@ -1021,7 +1021,11 @@ fn trust_timestamp_signature_and_custody_with_test_pki() {
         .assert()
         .code(0)
         .stdout(predicate::str::contains("TSA signature valid"))
-        .stdout(predicate::str::contains("covers entry"));
+        .stdout(predicate::str::contains("chain not checked"))
+        .stdout(
+            predicate::str::contains("covers entry")
+                .and(predicate::str::contains("truncation: the final entry")),
+        );
     bin()
         .arg("verify-log")
         .arg(&logs)
@@ -1030,6 +1034,23 @@ fn trust_timestamp_signature_and_custody_with_test_pki() {
         .assert()
         .code(0)
         .stdout(predicate::str::contains("chain validated to"));
+    // The same for the whole case: said when it was not checked, silent when it was.
+    let not_checked = "timestamp authority was not checked against a trusted list";
+    bin()
+        .arg("verify-case")
+        .arg(&case)
+        .assert()
+        .code(0)
+        .stdout(predicate::str::contains(not_checked))
+        .stdout(predicate::str::contains("final case-log entry: #"));
+    bin()
+        .arg("verify-case")
+        .arg(&case)
+        .arg("--tsa-ca")
+        .arg(pki.path().join("ca.pem"))
+        .assert()
+        .code(0)
+        .stdout(predicate::str::contains(not_checked).not());
     // The case's own jurisdiction (co) applies to the custody forms.
     let item = only_dir(&run.join("reports/items"));
     for f in ["custody.json", "custody.es.pdf", "custody.en.pdf"] {

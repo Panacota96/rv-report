@@ -207,8 +207,7 @@ flowchart TB
 
    Nothing in a case is signed with a secret key: someone who rewrites **all** its logs, or cuts them at the end
    together with the run folders, leaves a case that verifies. The output says so every time and prints the final
-   hash of the case log: write it down outside the case (in the minutes, for example) and compare it later. A run does not open a registered network or device path by itself either: add the file, or its
-   folder, to the inputs.
+   hash of the case log: write it down outside the case (in the minutes, for example) and compare it later.
 2. Independently of any Rakvor binary: `python tests/verify_chain.py <CASE>/runs/<tool>/<RUN-ID>/logs` re-checks a
    run (chain, hash register and every output its audit log records); the case log uses the same chain rule, and
    `sha256sum evidence/registry.json` must equal the last

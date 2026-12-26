@@ -141,6 +141,8 @@ rv-report verify-case case --rehash
 OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
     outputs: 217 verified of 217 recorded by the runs' audit logs
     re-hashed 0 of 4 registered items: 0 match the registry
+    final case-log entry: #12 9f2c…
+    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
   warning: E0001 R:\evidence\images\edited-gimp.jpg: not reachable from this workstation: not re-hashed
   warning: E0002 R:\evidence\images\photo.webp: not reachable from this workstation: not re-hashed
   warning: E0003 R:\evidence\notes\acta.txt: not reachable from this workstation: not re-hashed
@@ -153,8 +155,7 @@ lista como `E0002 <path>: sha256 differs from the registry (registered …, now 
 no accesible desde este equipo es una advertencia, no un fallo.
 
 Una ruta en una carpeta compartida de red la escribió quien creó el caso, así que ninguna herramienta la abre por sí
-sola. `verify-case` la nombra y solo la abre con `--allow-network-paths`. Una ejecución que toma su evidencia del
-registro se detiene y dice de qué elemento se trata: agregue ese archivo, o su carpeta, a las entradas.
+sola. `verify-case` la nombra y solo la abre con `--allow-network-paths`.
 
 ### 2.5 Lo mismo desde la aplicación de escritorio
 
@@ -360,8 +361,6 @@ BROKEN  …\logs\audit.jsonl
   - output reports/expert-report.es.pdf: missing (recorded by audit entry #18): deleted or moved after the run
   - output reports/statistics.json: sha256 differs from audit entry #27 (recorded 60b3…, now bce5…): edited or replaced after the run
     outputs: 50 verified of 52 recorded (sha256), 1 missing, 1 changed
-    final case-log entry: #12 9f2c…
-    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
 ```
 
 Una ruta registrada que es absoluta, contiene `..` o se resuelve fuera de la carpeta de la ejecución mediante un

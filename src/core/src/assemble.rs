@@ -618,8 +618,13 @@ pub fn assemble(
     let mut analysis_left_out = false;
     for (i, r) in discovered.into_iter().enumerate() {
         // Whether leaving this run out can leave an item without the tool that examined it.
-        let analysis = r.role != "intake" && !NOT_EXAMINING_TOOLS.contains(&r.tool.as_str());
-        let skip = if r.tool == ctx.tool_name {
+        // A run that is refused is never skipped by the tool name it claims.
+        let refused = sources::refused(&case_dir, &r).is_some();
+        let analysis =
+            refused || (r.role != "intake" && !NOT_EXAMINING_TOOLS.contains(&r.tool.as_str()));
+        let skip = if refused {
+            None
+        } else if r.tool == ctx.tool_name {
             Some("self")
         } else if VERIFICATION_TOOLS.contains(&r.tool.as_str()) {
             Some("verification")

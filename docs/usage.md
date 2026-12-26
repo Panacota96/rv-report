@@ -135,6 +135,8 @@ rv-report verify-case case --rehash
 OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
     outputs: 217 verified of 217 recorded by the runs' audit logs
     re-hashed 0 of 4 registered items: 0 match the registry
+    final case-log entry: #12 9f2c…
+    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
   warning: E0001 R:\evidence\images\edited-gimp.jpg: not reachable from this workstation: not re-hashed
   warning: E0002 R:\evidence\images\photo.webp: not reachable from this workstation: not re-hashed
   warning: E0003 R:\evidence\notes\acta.txt: not reachable from this workstation: not re-hashed
@@ -146,8 +148,7 @@ evidence reachable, the line reads `re-hashed N of N registered items: N match t
 exit code is 3; a file not reachable from this workstation is a warning, not a failure.
 
 A path on a network share was written by whoever created the case, so no tool opens it by itself. `verify-case`
-names it and opens it only with `--allow-network-paths`. A run that takes its evidence from the registry stops and
-says which item it is: add that file, or its folder, to the inputs.
+names it and opens it only with `--allow-network-paths`.
 
 ### 2.5 The same from the desktop app
 
@@ -347,8 +348,6 @@ BROKEN  …\logs\audit.jsonl
   - output reports/expert-report.es.pdf: missing (recorded by audit entry #18): deleted or moved after the run
   - output reports/statistics.json: sha256 differs from audit entry #27 (recorded 60b3…, now bce5…): edited or replaced after the run
     outputs: 50 verified of 52 recorded (sha256), 1 missing, 1 changed
-    final case-log entry: #12 9f2c…
-    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
 ```
 
 A recorded path that is absolute, contains `..`, or resolves outside the run folder through a symlink or junction is

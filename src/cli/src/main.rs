@@ -3,6 +3,7 @@
 
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use indicatif::{ProgressBar, ProgressDrawTarget, ProgressStyle};
+use rv_report_core::casepath::printable;
 use rv_report_core::model::AssembleOptions;
 use rv_report_core::trust::{self, DEFAULT_TSA};
 use rv_report_core::{
@@ -683,7 +684,7 @@ fn audit_facts(log_dir: &Path) -> AuditFacts {
         };
         let d = &e["details"];
         match e["action"].as_str().unwrap_or_default() {
-            "run_excluded" => f.excluded.push(format!(
+            "run_excluded" => f.excluded.push(printable(&format!(
                 "{} ({}{}{})",
                 d["run_dir"].as_str().unwrap_or("-"),
                 d["reason"].as_str().unwrap_or("-"),
@@ -693,7 +694,7 @@ fn audit_facts(log_dir: &Path) -> AuditFacts {
                     ": "
                 },
                 d["detail"].as_str().unwrap_or("")
-            )),
+            ))),
             "run_finished" => {
                 f.runs_verified = d["runs_verified"].as_u64().unwrap_or(0);
                 f.skipped = d["runs_skipped"].as_u64().unwrap_or(0);

@@ -311,6 +311,8 @@ log o el archivo `--tsa-ca` no se puede leer. La revocación del certificado de 
    ```text
    OK  case RV-REPORT-SAMPLE: 16 case-log entries, 4 registered items, 7 runs verified: case
        outputs: 321 verified of 321 recorded by the runs' audit logs
+       final case-log entry: #16 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **Qué escribe:** nada. Solo lee.
@@ -319,7 +321,10 @@ log o el archivo `--tsa-ca` no se puede leer. La revocación del certificado de 
 log de auditoría de cada ejecución (de todas las herramientas Rakvor) y cada salida registrada están íntegros. Las
 advertencias se imprimen pero no hacen fallar la comprobación: en la muestra, `--rehash` imprime
 `re-hashed 0 of 4 registered items` y una advertencia `not reachable from this workstation` por elemento, porque la
-evidencia se registró en otra unidad. `BROKEN` (código de salida 3) lista cada comprobación fallida. El código de
+evidencia se registró en otra unidad. También es un problema una carpeta de ejecución que el log del caso no anuncia, o una ejecución terminada
+cuyo final falta allí. Los elementos registrados en una ruta de red se nombran, no se abren, salvo que añada
+`--allow-network-paths`: esa ruta la escribió quien creó el caso. Añada
+`--tsa-ca <archivo de CA>` para comprobar también quién emitió los sellos de tiempo; sin él, es una advertencia. `BROKEN` (código de salida 3) lista cada comprobación fallida. El código de
 salida 1 significa que la carpeta no es una carpeta de caso (no hay `case.json`).
 
 ## Tarea 6: Añadir el sello de tiempo tras trabajar sin conexión

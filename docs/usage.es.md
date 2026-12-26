@@ -124,6 +124,8 @@ Salida sobre el caso de muestra tras la composición de 2.2 (cuatro ejecuciones 
 ```text
 OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
     outputs: 217 verified of 217 recorded by the runs' audit logs
+    final case-log entry: #12 9f2c…
+    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
 ```
 
 Todas las herramientas Rakvor tienen `verify-case` y coinciden (un caso escrito por la compilación Rust se verifica con
@@ -139,6 +141,8 @@ rv-report verify-case case --rehash
 OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
     outputs: 217 verified of 217 recorded by the runs' audit logs
     re-hashed 0 of 4 registered items: 0 match the registry
+    final case-log entry: #12 9f2c…
+    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
   warning: E0001 R:\evidence\images\edited-gimp.jpg: not reachable from this workstation: not re-hashed
   warning: E0002 R:\evidence\images\photo.webp: not reachable from this workstation: not re-hashed
   warning: E0003 R:\evidence\notes\acta.txt: not reachable from this workstation: not re-hashed
@@ -149,6 +153,9 @@ La evidencia de muestra se registró en la unidad `R:`, así que en otro equipo 
 evidencia accesible, la línea dice `re-hashed N of N registered items: N match the registry`. Un archivo que difiere se
 lista como `E0002 <path>: sha256 differs from the registry (registered …, now …)` y el código de salida es 3; un archivo
 no accesible desde este equipo es una advertencia, no un fallo.
+
+Una ruta en una carpeta compartida de red la escribió quien creó el caso, así que ninguna herramienta la abre por sí
+sola. `verify-case` la nombra y solo la abre con `--allow-network-paths`.
 
 ### 2.5 Lo mismo desde la aplicación de escritorio
 
@@ -340,7 +347,8 @@ rv-report verify-log case\runs\rv-report\20261130T224417Z-66609f\logs
 La línea `truncation:` dice qué garantiza la longitud del log. Esa ejecución (sobre una copia del caso de muestra) se
 compuso sin conexión y se selló después con `rv-report timestamp`, así que una entrada sigue a la cabeza de auditoría
 que registró el registro del caso. Una ejecución sellada durante la composición imprime `truncation: the final entry
-#N is anchored by the case log (run_finished)`. Un log más corto que su sello de tiempo o su registro en el caso es
+#N is anchored by the case log (run_finished)`. Un sello de tiempo solo ancla entradas con `--tsa-ca`, porque
+cualquiera puede crear uno. Un log más corto que su sello de tiempo o su registro en el caso es
 `BROKEN` (`truncated: …`, salida 3).
 
 La línea `outputs:` es el nuevo cálculo del hash de cada archivo que el log dice que la ejecución escribió (el

@@ -300,6 +300,8 @@ read. Revocation of the TSA certificate is never checked.
    ```text
    OK  case RV-REPORT-SAMPLE: 16 case-log entries, 4 registered items, 7 runs verified: case
        outputs: 321 verified of 321 recorded by the runs' audit logs
+       final case-log entry: #16 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **What it writes:** nothing. It only reads.
@@ -307,7 +309,10 @@ read. Revocation of the TSA certificate is never checked.
 **How to read the result:** `OK` (exit code 0) means that the case log, the registry, every run's audit log (of every
 Rakvor tool) and every recorded output are intact. Warnings are printed but do not fail the check: on the sample,
 `--rehash` prints `re-hashed 0 of 4 registered items` and one `not reachable from this workstation` warning per item,
-because the evidence was registered on another drive. `BROKEN` (exit code 3) lists each failed check. Exit code 1
+because the evidence was registered on another drive. A run folder that the case log does not announce, or a finished run whose end
+is missing there, is a problem too. Items registered on a network path are named, not opened, unless you add
+`--allow-network-paths`: whoever made the case wrote that path. Add
+`--tsa-ca <CA bundle>` to check who issued the timestamps too; without it, that is a warning. `BROKEN` (exit code 3) lists each failed check. Exit code 1
 means that the folder is not a case folder (no `case.json`).
 
 ## Task 6: Add the timestamp after offline work

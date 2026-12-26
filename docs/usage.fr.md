@@ -123,6 +123,8 @@ Sortie sur l'affaire d'exemple après l'assemblage de 2.2 (quatre exécutions d'
 ```text
 OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
     outputs: 217 verified of 217 recorded by the runs' audit logs
+    final case-log entry: #12 9f2c…
+    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
 ```
 
 Chaque outil Rakvor a `verify-case` et ils concordent (une affaire écrite par la version Rust se vérifie avec la version
@@ -139,6 +141,8 @@ rv-report verify-case case --rehash
 OK  case RV-REPORT-SAMPLE: 12 case-log entries, 4 registered items, 5 runs verified: case
     outputs: 217 verified of 217 recorded by the runs' audit logs
     re-hashed 0 of 4 registered items: 0 match the registry
+    final case-log entry: #12 9f2c…
+    note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
   warning: E0001 R:\evidence\images\edited-gimp.jpg: not reachable from this workstation: not re-hashed
   warning: E0002 R:\evidence\images\photo.webp: not reachable from this workstation: not re-hashed
   warning: E0003 R:\evidence\notes\acta.txt: not reachable from this workstation: not re-hashed
@@ -149,6 +153,9 @@ Les scellés de l'exemple ont été enregistrés sur le lecteur `R:`, donc sur u
 avertissement ; avec les scellés accessibles, la ligne indique `re-hashed N of N registered items: N match the
 registry`. Un fichier qui diffère est listé comme `E0002 <path>: sha256 differs from the registry (registered …, now …)`
 et le code de sortie est 3 ; un fichier inaccessible depuis ce poste est un avertissement, pas un échec.
+
+Un chemin sur un partage réseau a été écrit par la personne qui a créé l'affaire : aucun outil ne l'ouvre de lui-même.
+`verify-case` le nomme et ne l'ouvre qu'avec `--allow-network-paths`.
 
 ### 2.5 La même chose depuis l'application de bureau
 
@@ -342,7 +349,8 @@ rv-report verify-log case\runs\rv-report\20261130T224417Z-66609f\logs
 La ligne `truncation:` dit ce qui garantit la longueur du journal. Cette exécution (sur une copie de l'affaire
 d'exemple) a été assemblée hors ligne puis horodatée avec `rv-report timestamp`, donc une entrée suit la tête d'audit
 que le journal de l'affaire a enregistrée. Une exécution horodatée pendant l'assemblage affiche `truncation: the final
-entry #N is anchored by the case log (run_finished)`. Un journal plus court que son horodatage ou son enregistrement
+entry #N is anchored by the case log (run_finished)`. Un horodatage n'ancre des entrées qu'avec `--tsa-ca`, car
+n'importe qui peut en créer un. Un journal plus court que son horodatage ou son enregistrement
 dans l'affaire est `BROKEN` (`truncated: …`, sortie 3).
 
 La ligne `outputs:` est le recalcul de l'empreinte de chaque fichier que le journal dit avoir été écrit par l'exécution

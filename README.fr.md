@@ -110,6 +110,7 @@ Les six tâches courantes, pas à pas, et chaque bouton de l'application de bure
 | [docs/reports.md](docs/reports.md) | Le rapport par section et par juridiction, signaux, schémas (en anglais) |
 | [docs/theory.md](docs/theory.md) | Partie en langage simple et partie experte (vérification, citations, chaîne de garde) (en anglais) |
 | [docs/admissibility.md](docs/admissibility.md) | Projet de correspondance juridique (Colombie, France/UE, ISO, États-Unis/Royaume-Uni), lacunes, liste de contrôle de l'expert (en anglais) |
+| [docs/contracts.md](docs/contracts.md) | Les formats communs à tous les outils Rakvor : qui écrit chaque fichier, qui le lit et les règles pour les deux (en anglais) |
 | [docs/case-folder.md](docs/case-folder.md) | Ce qui est lu et écrit dans le dossier de l'affaire, quelles exécutions sont utilisées (en anglais) |
 | [docs/usage-cli.md](docs/usage-cli.md) | Chaque commande et option (généré depuis `--help`, en anglais) |
 | [docs/usage-gui.fr.md](docs/usage-gui.fr.md) | L'application de bureau |

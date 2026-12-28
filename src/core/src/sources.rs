@@ -730,7 +730,6 @@ mod tests {
         }
     }
 
-    /// A folder announced under the name of another tool is refused, and the run it belongs to is still listed.
     #[test]
     fn a_log_of_another_run_is_told_apart() {
         let row = |tool: &str, run_id: &str| RunRef {
@@ -765,6 +764,7 @@ mod tests {
         }
     }
 
+    /// A folder announced under the name of another tool is refused, and the run it belongs to is still listed.
     #[test]
     fn a_folder_announced_for_another_tool_is_refused() {
         let d = tempfile::tempdir().unwrap();

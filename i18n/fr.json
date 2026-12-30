@@ -281,6 +281,7 @@
     "case_reset": "Le dossier de l'affaire a changé : la validation finale et la mission ont été effacées. Indiquez-les de nouveau pour cette affaire.",
     "drop_ignored_running": "Dépôt ignoré : une exécution est en cours.",
     "cancelling": "Annulation : fin du fichier en cours, puis écriture des rapports partiels…",
+    "closing": "Fermeture : la fenêtre se ferme quand le journal d'audit est complet…",
     "files": "fichiers",
     "elapsed": "Temps écoulé",
     "remaining": "Temps restant (estimation)",

@@ -706,7 +706,7 @@ impl GuiState {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::sync::atomic::AtomicBool;
 
@@ -723,7 +723,7 @@ mod tests {
         }
     }
 
-    fn sample_case(dest: &Path) -> PathBuf {
+    pub(crate) fn sample_case(dest: &Path) -> PathBuf {
         let case = dest.join("CASE");
         copy_dir(
             &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/sample/case"),

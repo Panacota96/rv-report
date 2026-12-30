@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.4.2](https://github.com/Panacota96/rv-report/compare/v0.4.1...v0.4.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* check a case the same way in every tool ([#35](https://github.com/Panacota96/rv-report/issues/35)) ([2bad181](https://github.com/Panacota96/rv-report/commit/2bad181fa855250064e8570df8427a7790f993b4))
+* **gui:** end the audit log when the window closes during a run ([#44](https://github.com/Panacota96/rv-report/issues/44)) ([362dad3](https://github.com/Panacota96/rv-report/commit/362dad39fd990b6b007132219c453209e61de099))
+* keep the review log and registered paths on the named folder ([#42](https://github.com/Panacota96/rv-report/issues/42)) ([acfaf32](https://github.com/Panacota96/rv-report/commit/acfaf321ea58114d1fd5b931316e3d51bc022e53))
+* say what could not be read or was left out, and why ([#33](https://github.com/Panacota96/rv-report/issues/33)) ([2ce4dfc](https://github.com/Panacota96/rv-report/commit/2ce4dfccbfd9fc50dc8746913dfc0075f42e3d6d))
+
 ## [0.4.1](https://github.com/Panacota96/rv-report/compare/v0.4.0...v0.4.1) (2026-12-22)
 
 
